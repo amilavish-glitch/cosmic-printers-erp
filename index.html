@@ -136,7 +136,7 @@
     </svg>
     <div class="brand-title">
       COSMIC PRINTERS & AGENCY
-      <span class="brand-sub">Secured Consultant Portal • Owner HQ • Print Dispatch</span>
+      <span class="brand-sub" id="deptSub">Secured Consultant Portal • Owner HQ • Print Dispatch</span>
     </div>
   </div>
   <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
@@ -171,7 +171,7 @@
       <div id="cLoginMsg" style="margin-top:10px; font-size:12px; color:var(--bad);"></div>
     </div>
 
-    <!-- CONSULTANT DASHBOARD (SHOWN AFTER LOGIN) -->
+    <!-- CONSULTANT DASHBOARD -->
     <div id="consultantDashboard" style="display:none;">
       <div class="card" style="border-color: var(--info);">
         <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
@@ -261,7 +261,7 @@
       <div id="ownerLoginMsg" style="margin-top:10px; font-size:12px; color:var(--bad);"></div>
     </div>
 
-    <!-- OWNER DASHBOARD (SHOWN AFTER LOGIN) -->
+    <!-- OWNER DASHBOARD -->
     <div id="ownerDashboard" style="display:none;">
       <div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
         <button class="sec sm" onclick="logoutOwner()">🔒 Lock Owner HQ</button>
@@ -363,15 +363,12 @@
 
 <script>
   const MAX_ATTEMPTS = 4;
-  const LOCK_DURATION_MS = 24 * 60 * 60 * 1000; // 24 Hours
+  const LOCK_DURATION_MS = 24 * 60 * 60 * 1000;
   const STORAGE_KEY = "cosmic_agency_erp_v8_sec";
-  // SHA-256 Hash of "16530" (Owner Password)
-  const OWNER_PASS_HASH = "d1a4c6e8b9f12b7c7f5a3e0a4e8c9d2b5f7a1c3e9b0d4f6a8c2e1b3d5f7a9c0e"; // placeholder replaced on runtime init
 
   let activeConsultant = null;
   let ownerUnlocked = false;
 
-  // SHA-256 Helper
   async function sha256(str) {
     const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
     return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
@@ -393,9 +390,7 @@
   let state = loadState();
 
   async function initHashes() {
-    if (!state.ownerAuth.hash) {
-      state.ownerAuth.hash = await sha256("16530");
-    }
+    if (!state.ownerAuth.hash) state.ownerAuth.hash = await sha256("16530");
     const defaultPassHash = await sha256("1234");
     for (const m of state.marketingTeam) {
       if (!m.passHash) m.passHash = defaultPassHash;
@@ -426,6 +421,21 @@
     renderAll();
   }
 
+  function applyDeptUrl() {
+    const dept = (new URLSearchParams(window.location.search).get("dept") || "").toLowerCase();
+    const tabsBar = document.getElementById("tabsBar");
+    const sub = document.getElementById("deptSub");
+
+    if (dept === "marketing") {
+      tabsBar.style.display = "none";
+      sub.textContent = "Consultant Portal";
+      openTab("marketing-tab", document.querySelector('.tab[data-tab="marketing-tab"]'));
+    } else if (dept === "owner") {
+      sub.textContent = "Owner HQ Portal";
+      openTab("owner-tab", document.querySelector('.tab[data-tab="owner-tab"]'));
+    }
+  }
+
   /* --- OWNER AUTH --- */
   async function loginOwner() {
     const msg = document.getElementById("ownerLoginMsg");
@@ -437,12 +447,9 @@
     const pass = document.getElementById("ownerPassInput").value;
     const hash = await sha256(pass);
     if (hash === state.ownerAuth.hash) {
-      state.ownerAuth.fails = 0;
-      state.ownerAuth.lockUntil = 0;
-      saveState();
+      state.ownerAuth.fails = 0; state.ownerAuth.lockUntil = 0; saveState();
       ownerUnlocked = true;
-      document.getElementById("ownerPassInput").value = "";
-      msg.textContent = "";
+      document.getElementById("ownerPassInput").value = ""; msg.textContent = "";
       document.getElementById("ownerLoginGate").style.display = "none";
       document.getElementById("ownerDashboard").style.display = "block";
       renderAll();
@@ -470,11 +477,7 @@
     const name = document.getElementById("cLoginName").value.trim();
     const pass = document.getElementById("cLoginPass").value;
     const member = state.marketingTeam.find(m => m.name.toLowerCase() === name.toLowerCase());
-
-    if (!member) {
-      msg.textContent = "මෙම නම Consultant ලැයිස්තුවේ නැත.";
-      return;
-    }
+    if (!member) { msg.textContent = "මෙම නම Consultant ලැයිස්තුවේ නැත."; return; }
 
     const now = Date.now();
     if (member.lockUntil && member.lockUntil > now) {
@@ -484,12 +487,9 @@
 
     const hash = await sha256(pass);
     if (hash === member.passHash) {
-      member.fails = 0;
-      member.lockUntil = 0;
-      saveState();
+      member.fails = 0; member.lockUntil = 0; saveState();
       activeConsultant = member;
-      document.getElementById("cLoginPass").value = "";
-      msg.textContent = "";
+      document.getElementById("cLoginPass").value = ""; msg.textContent = "";
       document.getElementById("consultantLoginGate").style.display = "none";
       document.getElementById("consultantDashboard").style.display = "block";
       renderConsultantView();
@@ -519,8 +519,7 @@
     if (!name) return alert("Name එක දාන්න.");
     const passHash = await sha256(pass);
     state.marketingTeam.push({
-      id: "M-" + Date.now() + Math.random(),
-      name, phone,
+      id: "M-" + Date.now() + Math.random(), name, phone,
       code: `MC-${String(state.marketingTeam.length + 1).padStart(3, "0")}`,
       passHash, fails: 0, lockUntil: 0
     });
@@ -550,10 +549,7 @@
   function unlockConsultant(id) {
     const m = state.marketingTeam.find(x => x.id === id);
     if (!m) return;
-    m.fails = 0;
-    m.lockUntil = 0;
-    saveState();
-    renderAll();
+    m.fails = 0; m.lockUntil = 0; saveState(); renderAll();
     alert(`${m.name} සාර්ථකව Unlock කළා!`);
   }
 
@@ -563,10 +559,7 @@
     const newPass = prompt(`${m.name} සඳහා අලුත් Password එක ඇතුළත් කරන්න:`);
     if (!newPass) return;
     m.passHash = await sha256(newPass.trim());
-    m.fails = 0;
-    m.lockUntil = 0;
-    saveState();
-    renderAll();
+    m.fails = 0; m.lockUntil = 0; saveState(); renderAll();
     alert(`${m.name} ගේ Password එක update කළා!`);
   }
 
@@ -681,9 +674,7 @@
     localStorage.removeItem(STORAGE_KEY);
     state = structuredClone(defaultState);
     await initHashes();
-    logoutOwner();
-    logoutConsultant();
-    renderAll();
+    logoutOwner(); logoutConsultant(); renderAll();
   }
 
   function renderConsultantView() {
@@ -766,7 +757,10 @@
     renderConsultantView();
   }
 
-  initHashes().then(() => renderAll());
+  initHashes().then(() => {
+    renderAll();
+    applyDeptUrl();
+  });
 </script>
 </body>
 </html>
