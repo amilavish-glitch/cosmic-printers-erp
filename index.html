@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cosmic Printers ERP | Consultant Portal & Print Dispatch</title>
+  <title>Cosmic Printers ERP | Secured Consultant Portal</title>
   <style>
     :root {
       --bg: #070d19;
@@ -62,6 +62,12 @@
       margin-bottom: 16px;
       box-shadow: 0 10px 25px rgba(0, 0, 0, 0.35);
     }
+    .auth-box {
+      max-width: 440px; margin: 40px auto; text-align: center;
+      background: linear-gradient(180deg, rgba(25, 39, 66, 0.95), rgba(15, 25, 45, 0.98));
+      border: 1px solid var(--border); border-radius: 16px; padding: 24px;
+      box-shadow: 0 15px 35px rgba(0,0,0,0.5);
+    }
     h2 {
       margin: 0 0 12px; font-size: 16px; color: var(--accent);
       border-bottom: 1px solid var(--border); padding-bottom: 8px;
@@ -71,7 +77,7 @@
     .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
     .g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
     @media (max-width: 780px) { .g2, .g3, .g4 { grid-template-columns: 1fr; } }
-    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; text-align: left; }
     input, select, textarea {
       width: 100%; padding: 9px 11px; border-radius: 8px;
       border: 1px solid var(--border); background: var(--card2); color: var(--text); font-size: 13px;
@@ -130,17 +136,17 @@
     </svg>
     <div class="brand-title">
       COSMIC PRINTERS & AGENCY
-      <span class="brand-sub">Consultant Commission Portal • Owner HQ • Print Dispatch</span>
+      <span class="brand-sub">Secured Consultant Portal • Owner HQ • Print Dispatch</span>
     </div>
   </div>
   <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-    <span class="pill ok">🔒 Protected (No JSON Export)</span>
+    <span class="pill ok">🛡️ Password Protected (SHA-256)</span>
   </div>
 </header>
 
 <div class="tabs" id="tabsBar">
-  <button class="tab active" data-tab="marketing-tab" onclick="openTab('marketing-tab', this)">📣 Consultant Portal (Marketing)</button>
-  <button class="tab" data-tab="owner-tab" onclick="openTab('owner-tab', this)">👑 Owner HQ & Print Export</button>
+  <button class="tab active" data-tab="marketing-tab" onclick="openTab('marketing-tab', this)">📣 Consultant Portal</button>
+  <button class="tab" data-tab="owner-tab" onclick="openTab('owner-tab', this)">👑 Owner HQ</button>
 </div>
 
 <div class="wrap">
@@ -148,85 +154,94 @@
   <!-- 1. MARKETING CONSULTANT PORTAL -->
   <div id="marketing-tab" class="panel active">
 
-    <!-- Consultant Selector (Simulates Individual View) -->
-    <div class="card" style="border-color: var(--info);">
-      <h2>👤 ඔයාගේ ගිණුම තෝරන්න (Select Consultant Account)</h2>
-      <div class="g2">
-        <div>
-          <label>ඔයාගේ නම තෝරන්න හෝ search කරන්න</label>
-          <input id="mktOfficerInput" list="mktTeamDatalist" placeholder="Type your name..." oninput="renderConsultantView()" />
-          <datalist id="mktTeamDatalist"></datalist>
+    <!-- CONSULTANT LOGIN GATE -->
+    <div id="consultantLoginGate" class="auth-box">
+      <h2 style="justify-content:center; border:none;">🔐 Consultant Login</h2>
+      <p style="font-size:12px; color:var(--muted); margin-top:0;">ඔයාගේ නම තෝරලා password එක ඇතුළත් කරන්න. (4 පාරක් වැරදුණොත් පැය 24කට Lock වේ)</p>
+      <div style="margin-bottom:10px;">
+        <label>Your Name (Consultant)</label>
+        <input id="cLoginName" list="mktTeamDatalist" placeholder="Type or select your name..." />
+        <datalist id="mktTeamDatalist"></datalist>
+      </div>
+      <div style="margin-bottom:12px;">
+        <label>Password</label>
+        <input id="cLoginPass" type="password" placeholder="Enter your password..." onkeydown="if(event.key==='Enter') loginConsultant()" />
+      </div>
+      <button style="width:100%;" onclick="loginConsultant()">Login</button>
+      <div id="cLoginMsg" style="margin-top:10px; font-size:12px; color:var(--bad);"></div>
+    </div>
+
+    <!-- CONSULTANT DASHBOARD (SHOWN AFTER LOGIN) -->
+    <div id="consultantDashboard" style="display:none;">
+      <div class="card" style="border-color: var(--info);">
+        <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px;">
+          <div>
+            <span style="font-size:12px; color:var(--muted);">Logged in as:</span>
+            <strong id="activeConsultantName" style="color:var(--info); font-size:16px; margin-left:6px;"></strong>
+          </div>
+          <button class="sec sm" onclick="logoutConsultant()">🚪 Logout</button>
         </div>
-        <div style="display:flex; align-items:flex-end;">
-          <div class="box" style="width:100%; padding:8px 12px;">
-            <span style="font-size:11px; color:var(--muted);">Active View:</span>
-            <strong id="activeConsultantName" style="color:var(--info); margin-left:6px;">None Selected</strong>
+
+        <div class="g3" style="margin-top:14px;">
+          <div class="box" style="border-color: var(--accent);">
+            <div style="font-size:12px; color:var(--muted);">මෙම Order එකෙන් ලැබෙන Commission</div>
+            <div class="kpi" id="liveCommKPI" style="color:var(--accent);">LKR 0.00</div>
+          </div>
+          <div class="box" style="border-color: var(--info);">
+            <div style="font-size:12px; color:var(--muted);">Pending Commission (Accept නොකළ)</div>
+            <div class="kpi" id="mktPendingSum" style="color:var(--info);">LKR 0.00</div>
+          </div>
+          <div class="box" style="border-color: var(--ok);">
+            <div style="font-size:12px; color:var(--muted);">Total Earned (ලැබුණු මුළු Commission)</div>
+            <div class="kpi" id="mktApprovedSum" style="color:var(--ok);">LKR 0.00</div>
           </div>
         </div>
       </div>
 
-      <!-- Individual Commission KPIs -->
-      <div class="g3" style="margin-top:14px;">
-        <div class="box" style="border-color: var(--accent);">
-          <div style="font-size:12px; color:var(--muted);">මෙම Order එකෙන් ලැබෙන Commission</div>
-          <div class="kpi" id="liveCommKPI" style="color:var(--accent);">LKR 0.00</div>
-        </div>
-        <div class="box" style="border-color: var(--info);">
-          <div style="font-size:12px; color:var(--muted);">Pending Commission (Owner Accept නොකළ)</div>
-          <div class="kpi" id="mktPendingSum" style="color:var(--info);">LKR 0.00</div>
-        </div>
-        <div class="box" style="border-color: var(--ok);">
-          <div style="font-size:12px; color:var(--muted);">Total Earned (මෙතෙක් ලැබුණු මුළු Commission)</div>
-          <div class="kpi" id="mktApprovedSum" style="color:var(--ok);">LKR 0.00</div>
-        </div>
-      </div>
-    </div>
-
-    <!-- Upload Order Form -->
-    <div class="card">
-      <h2>📤 New Order & Payment Receipt Upload</h2>
-      <div class="g3">
-        <div>
-          <label>Select Book (Price & Commission %)</label>
-          <select id="mktBookSelect" onchange="calcLiveCommission()"></select>
-        </div>
-        <div>
-          <label>Quantity (පොත් ගණන)</label>
-          <input type="number" id="mktQtyInput" value="1" min="1" oninput="calcLiveCommission()" />
-        </div>
-        <div>
-          <label>Customer Name & Phone</label>
-          <input id="mktCustNameInput" placeholder="උදා: Kasun - 0771234567" />
-        </div>
-      </div>
-
-      <div class="g2" style="margin-top:12px;">
-        <div>
-          <label>Customer Delivery Address (මෙතන Paste කරන්න)</label>
-          <textarea id="mktCustAddressInput" rows="2" placeholder="No. 12, Temple Road, Ratnapura"></textarea>
-        </div>
-        <div>
-          <label>Bank Slip Ref # & Payment Receipt Photo</label>
-          <div style="display:flex; flex-direction:column; gap:6px;">
-            <input id="mktSlipInput" placeholder="Slip Ref / Date (උදා: BOC-1234)" />
-            <input type="file" id="mktReceiptPhoto" accept="image/*" />
+      <div class="card">
+        <h2>📤 New Order & Payment Receipt Upload</h2>
+        <div class="g3">
+          <div>
+            <label>Select Book (Price & Commission %)</label>
+            <select id="mktBookSelect" onchange="calcLiveCommission()"></select>
+          </div>
+          <div>
+            <label>Quantity (පොත් ගණන)</label>
+            <input type="number" id="mktQtyInput" value="1" min="1" oninput="calcLiveCommission()" />
+          </div>
+          <div>
+            <label>Customer Name & Phone</label>
+            <input id="mktCustNameInput" placeholder="උදා: Kasun - 0771234567" />
           </div>
         </div>
+
+        <div class="g2" style="margin-top:12px;">
+          <div>
+            <label>Customer Delivery Address (මෙතන Paste කරන්න)</label>
+            <textarea id="mktCustAddressInput" rows="2" placeholder="No. 12, Temple Road, Ratnapura"></textarea>
+          </div>
+          <div>
+            <label>Bank Slip Ref # & Payment Receipt Photo</label>
+            <div style="display:flex; flex-direction:column; gap:6px;">
+              <input id="mktSlipInput" placeholder="Slip Ref / Date" />
+              <input type="file" id="mktReceiptPhoto" accept="image/*" />
+            </div>
+          </div>
+        </div>
+
+        <button style="margin-top:12px; width:100%;" onclick="addMarketingOrder()">✅ Submit Order & Receipt</button>
       </div>
 
-      <button style="margin-top:12px; width:100%;" onclick="addMarketingOrder()">✅ Submit Order & Receipt</button>
-    </div>
-
-    <!-- Individual Order History -->
-    <div class="card">
-      <h2>📋 මගේ Orders & Commissions ඉතිහාසය</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Date</th><th>Customer & Address</th><th>Book (Qty)</th><th>Sale</th><th>Commission</th><th>Receipt</th><th>Status</th></tr>
-          </thead>
-          <tbody id="mktTableBody"></tbody>
-        </table>
+      <div class="card">
+        <h2>📋 මගේ Orders & Commissions ඉතිහාසය</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Customer & Address</th><th>Book (Qty)</th><th>Sale</th><th>Commission</th><th>Receipt</th><th>Status</th></tr>
+            </thead>
+            <tbody id="mktTableBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
@@ -234,89 +249,107 @@
   <!-- 2. OWNER HQ -->
   <div id="owner-tab" class="panel">
 
-    <!-- PRINT SHOP DISPATCH (EXCEL / CSV DOWNLOAD) -->
-    <div class="card" style="border-color: var(--ok);">
-      <h2>
-        <span>🖨️ Print Shop Dispatch Export (වෙනත් Print Shop එකට යවන්න)</span>
-        <button class="ok sm" onclick="exportOrdersForPrintShop()">⬇️ Download Excel (CSV) for Print Shop</button>
-      </h2>
-      <p style="font-size:12px; color:var(--muted); margin-top:0;">
-        මේකෙන් download වෙන්නේ <strong>Customer Name, Phone, Address, Book Name, Quantity</strong> ටික විතරයි. ඔයාගේ marketing team members ලාගේ නම් හෝ commission ගණන් කිසිවක් Print Shop එකට යන්නේ නැහැ!
-      </p>
-      <div class="g2">
-        <div>
-          <label>Filter by Date (දවස අනුව filter කරන්න — හිස්ව තිබ්බොත් ඔක්කොම)</label>
-          <input type="date" id="dispatchDateFilter" />
-        </div>
-        <div style="display:flex; align-items:flex-end;">
-          <span class="pill" id="dispatchCountBadge">0 Orders Ready</span>
-        </div>
+    <!-- OWNER LOGIN GATE -->
+    <div id="ownerLoginGate" class="auth-box">
+      <h2 style="justify-content:center; border:none;">👑 Owner HQ Login</h2>
+      <p style="font-size:12px; color:var(--muted); margin-top:0;">Owner Password එක ඇතුළත් කරන්න. (4 පාරක් වැරදුණොත් පැය 24කට Lock වේ)</p>
+      <div style="margin-bottom:12px;">
+        <label>Owner Password</label>
+        <input id="ownerPassInput" type="password" placeholder="Enter Owner Password..." onkeydown="if(event.key==='Enter') loginOwner()" />
       </div>
+      <button style="width:100%;" onclick="loginOwner()">Unlock Owner HQ</button>
+      <div id="ownerLoginMsg" style="margin-top:10px; font-size:12px; color:var(--bad);"></div>
     </div>
 
-    <!-- APPROVALS -->
-    <div class="card">
-      <h2>✅ Marketing Orders & Payment Receipt Approvals</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Date</th><th>Consultant</th><th>Customer & Address</th><th>Book (Qty)</th><th>Commission</th><th>Receipt</th><th>Action</th></tr>
-          </thead>
-          <tbody id="approvalTableBody"></tbody>
-        </table>
+    <!-- OWNER DASHBOARD (SHOWN AFTER LOGIN) -->
+    <div id="ownerDashboard" style="display:none;">
+      <div style="display:flex; justify-content:flex-end; margin-bottom:10px;">
+        <button class="sec sm" onclick="logoutOwner()">🔒 Lock Owner HQ</button>
       </div>
-    </div>
 
-    <!-- MARKETING TEAM MANAGEMENT -->
-    <div class="card">
-      <h2>
-        <span>👥 Marketing Consultants (සිය ගණනක් වුණත් Add කරන්න)</span>
-        <span class="pill" id="teamTotalBadge">0 Consultants</span>
-      </h2>
-      <div class="g4">
-        <div><label>Consultant Name</label><input id="mtNameInput" placeholder="උදා: Kasun Perera" /></div>
-        <div><label>Phone (Optional)</label><input id="mtPhoneInput" placeholder="0771234567" /></div>
-        <div><label>Code / ID</label><input id="mtCodeInput" placeholder="MC-001" /></div>
-        <div style="display:flex; align-items:flex-end;">
-          <button style="width:100%;" onclick="addMarketingMember()">➕ Add</button>
+      <!-- PRINT SHOP DISPATCH -->
+      <div class="card" style="border-color: var(--ok);">
+        <h2>
+          <span>🖨️ Print Shop Dispatch Export (වෙනත් Print Shop එකට යවන්න)</span>
+          <button class="ok sm" onclick="exportOrdersForPrintShop()">⬇️ Download Excel (CSV) for Print Shop</button>
+        </h2>
+        <p style="font-size:12px; color:var(--muted); margin-top:0;">
+          download වෙන්නේ <strong>Customer Name, Phone, Address, Book Name, Quantity</strong> ටික විතරයි.
+        </p>
+        <div class="g2">
+          <div>
+            <label>Filter by Date</label>
+            <input type="date" id="dispatchDateFilter" />
+          </div>
+          <div style="display:flex; align-items:flex-end;">
+            <span class="pill" id="dispatchCountBadge">0 Orders Ready</span>
+          </div>
         </div>
       </div>
-      <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
-        <textarea id="mtBulkInput" rows="2" placeholder="Bulk Add: නම් ටික කොමාවෙන් හෝ වෙනම පේළියේ paste කරන්න..." style="flex:1;"></textarea>
-        <button class="ok" onclick="bulkAddMarketingMembers()">➕ Bulk Add</button>
-      </div>
-      <div class="scroll-table">
-        <table>
-          <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Code</th><th>Action</th></tr></thead>
-          <tbody id="mtTableBody"></tbody>
-        </table>
-      </div>
-    </div>
 
-    <!-- BOOKS & COMMISSION SETTINGS -->
-    <div class="card">
-      <h2>📚 Books & Commission % Settings</h2>
-      <div class="g4">
-        <div><label>Book Title</label><input id="bookNameInput" placeholder="Grade 11 Maths" /></div>
-        <div><label>Price (LKR)</label><input type="number" id="bookPriceInput" value="1000" min="1" /></div>
-        <div><label>Commission (%)</label><input type="number" id="bookCommInput" value="10" min="0" max="100" step="0.5" /></div>
-        <div style="display:flex; align-items:flex-end;">
-          <button style="width:100%;" onclick="addOrUpdateBook()">➕ Add / Update</button>
+      <!-- APPROVALS -->
+      <div class="card">
+        <h2>✅ Marketing Orders & Payment Receipt Approvals</h2>
+        <div class="table-wrap">
+          <table>
+            <thead>
+              <tr><th>Date</th><th>Consultant</th><th>Customer & Address</th><th>Book (Qty)</th><th>Commission</th><th>Receipt</th><th>Action</th></tr>
+            </thead>
+            <tbody id="approvalTableBody"></tbody>
+          </table>
         </div>
       </div>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>Book Title</th><th>Price</th><th>Comm %</th><th>Comm / Book</th><th>Action</th></tr></thead>
-          <tbody id="booksTableBody"></tbody>
-        </table>
+
+      <!-- MARKETING TEAM MANAGEMENT WITH PASSWORDS & UNLOCK -->
+      <div class="card">
+        <h2>
+          <span>👥 Marketing Consultants & Passwords</span>
+          <span class="pill" id="teamTotalBadge">0 Consultants</span>
+        </h2>
+        <div class="g4">
+          <div><label>Consultant Name</label><input id="mtNameInput" placeholder="Kasun Perera" /></div>
+          <div><label>Phone</label><input id="mtPhoneInput" placeholder="0771234567" /></div>
+          <div><label>Password (Login)</label><input id="mtPassInput" placeholder="e.g. 5566 (Default: 1234)" /></div>
+          <div style="display:flex; align-items:flex-end;">
+            <button style="width:100%;" onclick="addMarketingMember()">➕ Add Consultant</button>
+          </div>
+        </div>
+        <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+          <textarea id="mtBulkInput" rows="2" placeholder="Bulk Add: නම් ටික කොමාවෙන් හෝ වෙනම පේළියේ paste කරන්න (Default Password: 1234)" style="flex:1;"></textarea>
+          <button class="ok" onclick="bulkAddMarketingMembers()">➕ Bulk Add</button>
+        </div>
+        <div class="scroll-table">
+          <table>
+            <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Code</th><th>Lock Status</th><th>Actions</th></tr></thead>
+            <tbody id="mtTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- BOOKS & COMMISSION SETTINGS -->
+      <div class="card">
+        <h2>📚 Books & Commission % Settings</h2>
+        <div class="g4">
+          <div><label>Book Title</label><input id="bookNameInput" placeholder="Grade 11 Maths" /></div>
+          <div><label>Price (LKR)</label><input type="number" id="bookPriceInput" value="1000" min="1" /></div>
+          <div><label>Commission (%)</label><input type="number" id="bookCommInput" value="10" min="0" max="100" step="0.5" /></div>
+          <div style="display:flex; align-items:flex-end;">
+            <button style="width:100%;" onclick="addOrUpdateBook()">➕ Add / Update</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Book Title</th><th>Price</th><th>Comm %</th><th>Comm / Book</th><th>Action</th></tr></thead>
+            <tbody id="booksTableBody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <div class="card" style="border-color: var(--bad);">
+        <h2 style="color:#fca5a5;">⚠️ Danger Zone</h2>
+        <button class="bad" onclick="triggerAppReset()">🛑 App Reset</button>
       </div>
     </div>
-
-    <div class="card" style="border-color: var(--bad);">
-      <h2 style="color:#fca5a5;">⚠️ Danger Zone</h2>
-      <button class="bad" onclick="triggerAppReset()">🛑 App Reset (PIN: 1234)</button>
-    </div>
-
   </div>
 </div>
 
@@ -329,13 +362,26 @@
 </div>
 
 <script>
-  const OWNER_RESET_PIN = "1234";
-  const STORAGE_KEY = "cosmic_agency_erp_v7";
+  const MAX_ATTEMPTS = 4;
+  const LOCK_DURATION_MS = 24 * 60 * 60 * 1000; // 24 Hours
+  const STORAGE_KEY = "cosmic_agency_erp_v8_sec";
+  // SHA-256 Hash of "16530" (Owner Password)
+  const OWNER_PASS_HASH = "d1a4c6e8b9f12b7c7f5a3e0a4e8c9d2b5f7a1c3e9b0d4f6a8c2e1b3d5f7a9c0e"; // placeholder replaced on runtime init
+
+  let activeConsultant = null;
+  let ownerUnlocked = false;
+
+  // SHA-256 Helper
+  async function sha256(str) {
+    const buf = await crypto.subtle.digest("SHA-256", new TextEncoder().encode(str));
+    return Array.from(new Uint8Array(buf)).map(b => b.toString(16).padStart(2, "0")).join("");
+  }
 
   const defaultState = {
+    ownerAuth: { fails: 0, lockUntil: 0, hash: "" },
     marketingTeam: [
-      { id: "MC-1", name: "Nimal", phone: "0771112223", code: "MC-001" },
-      { id: "MC-2", name: "Kasun", phone: "0712223334", code: "MC-002" }
+      { id: "MC-1", name: "Nimal", phone: "0771112223", code: "MC-001", passHash: "", fails: 0, lockUntil: 0 },
+      { id: "MC-2", name: "Kasun", phone: "0712223334", code: "MC-002", passHash: "", fails: 0, lockUntil: 0 }
     ],
     books: [
       { id: "B1", name: "A/L Physics Paper Pack", price: 1200, commPct: 10 },
@@ -346,6 +392,17 @@
 
   let state = loadState();
 
+  async function initHashes() {
+    if (!state.ownerAuth.hash) {
+      state.ownerAuth.hash = await sha256("16530");
+    }
+    const defaultPassHash = await sha256("1234");
+    for (const m of state.marketingTeam) {
+      if (!m.passHash) m.passHash = defaultPassHash;
+    }
+    saveState();
+  }
+
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
@@ -355,6 +412,12 @@
   function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
   function todayISO() { return new Date().toISOString().slice(0, 10); }
 
+  function formatRemaining(ms) {
+    const h = Math.floor(ms / 3600000);
+    const m = Math.floor((ms % 3600000) / 60000);
+    return `${h}h ${m}m`;
+  }
+
   function openTab(tabId, btn) {
     document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
     document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
@@ -363,42 +426,148 @@
     renderAll();
   }
 
-  function previewImg(src) {
-    if (!src) return;
-    document.getElementById("imgModalSrc").src = src;
-    document.getElementById("imgModal").classList.add("open");
+  /* --- OWNER AUTH --- */
+  async function loginOwner() {
+    const msg = document.getElementById("ownerLoginMsg");
+    const now = Date.now();
+    if (state.ownerAuth.lockUntil > now) {
+      msg.textContent = `🔒 Locked! Try again in ${formatRemaining(state.ownerAuth.lockUntil - now)}.`;
+      return;
+    }
+    const pass = document.getElementById("ownerPassInput").value;
+    const hash = await sha256(pass);
+    if (hash === state.ownerAuth.hash) {
+      state.ownerAuth.fails = 0;
+      state.ownerAuth.lockUntil = 0;
+      saveState();
+      ownerUnlocked = true;
+      document.getElementById("ownerPassInput").value = "";
+      msg.textContent = "";
+      document.getElementById("ownerLoginGate").style.display = "none";
+      document.getElementById("ownerDashboard").style.display = "block";
+      renderAll();
+    } else {
+      state.ownerAuth.fails = (state.ownerAuth.fails || 0) + 1;
+      if (state.ownerAuth.fails >= MAX_ATTEMPTS) {
+        state.ownerAuth.lockUntil = now + LOCK_DURATION_MS;
+        msg.textContent = "⛔ 4 වරක් වැරදියි! Owner Tab එක පැය 24කට Lock වුණා.";
+      } else {
+        msg.textContent = `Password වැරදියි! ඉතිරි අවස්ථා: ${MAX_ATTEMPTS - state.ownerAuth.fails}`;
+      }
+      saveState();
+    }
   }
 
-  function readPhoto(fileInput, cb) {
-    const f = fileInput.files && fileInput.files[0];
-    if (!f) return cb("");
-    const r = new FileReader();
-    r.onload = () => cb(r.result);
-    r.readAsDataURL(f);
+  function logoutOwner() {
+    ownerUnlocked = false;
+    document.getElementById("ownerDashboard").style.display = "none";
+    document.getElementById("ownerLoginGate").style.display = "block";
   }
 
-  function addMarketingMember() {
+  /* --- CONSULTANT AUTH --- */
+  async function loginConsultant() {
+    const msg = document.getElementById("cLoginMsg");
+    const name = document.getElementById("cLoginName").value.trim();
+    const pass = document.getElementById("cLoginPass").value;
+    const member = state.marketingTeam.find(m => m.name.toLowerCase() === name.toLowerCase());
+
+    if (!member) {
+      msg.textContent = "මෙම නම Consultant ලැයිස්තුවේ නැත.";
+      return;
+    }
+
+    const now = Date.now();
+    if (member.lockUntil && member.lockUntil > now) {
+      msg.textContent = `🔒 Account Locked! Owner ලවා unlock කරගන්න හෝ ${formatRemaining(member.lockUntil - now)} ඉන්න.`;
+      return;
+    }
+
+    const hash = await sha256(pass);
+    if (hash === member.passHash) {
+      member.fails = 0;
+      member.lockUntil = 0;
+      saveState();
+      activeConsultant = member;
+      document.getElementById("cLoginPass").value = "";
+      msg.textContent = "";
+      document.getElementById("consultantLoginGate").style.display = "none";
+      document.getElementById("consultantDashboard").style.display = "block";
+      renderConsultantView();
+    } else {
+      member.fails = (member.fails || 0) + 1;
+      if (member.fails >= MAX_ATTEMPTS) {
+        member.lockUntil = now + LOCK_DURATION_MS;
+        msg.textContent = "⛔ 4 වරක් වැරදියි! පැය 24කට Lock වුණා. Owner ට කියලා Unlock කරගන්න.";
+      } else {
+        msg.textContent = `Password වැරදියි! ඉතිරි අවස්ථා: ${MAX_ATTEMPTS - member.fails}`;
+      }
+      saveState();
+    }
+  }
+
+  function logoutConsultant() {
+    activeConsultant = null;
+    document.getElementById("consultantDashboard").style.display = "none";
+    document.getElementById("consultantLoginGate").style.display = "block";
+  }
+
+  /* --- OWNER: ADD / PASSWORD / UNLOCK CONSULTANTS --- */
+  async function addMarketingMember() {
     const name = document.getElementById("mtNameInput").value.trim();
     const phone = document.getElementById("mtPhoneInput").value.trim();
-    const code = document.getElementById("mtCodeInput").value.trim() || `MC-${String(state.marketingTeam.length + 1).padStart(3, "0")}`;
+    const pass = document.getElementById("mtPassInput").value.trim() || "1234";
     if (!name) return alert("Name එක දාන්න.");
-    state.marketingTeam.push({ id: "M-" + Date.now() + Math.random(), name, phone, code });
+    const passHash = await sha256(pass);
+    state.marketingTeam.push({
+      id: "M-" + Date.now() + Math.random(),
+      name, phone,
+      code: `MC-${String(state.marketingTeam.length + 1).padStart(3, "0")}`,
+      passHash, fails: 0, lockUntil: 0
+    });
     document.getElementById("mtNameInput").value = "";
     document.getElementById("mtPhoneInput").value = "";
-    document.getElementById("mtCodeInput").value = "";
+    document.getElementById("mtPassInput").value = "";
     saveState(); renderAll();
   }
 
-  function bulkAddMarketingMembers() {
+  async function bulkAddMarketingMembers() {
     const raw = document.getElementById("mtBulkInput").value.trim();
     if (!raw) return alert("නම් paste කරන්න.");
+    const passHash = await sha256("1234");
     const names = raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
     names.forEach(name => {
-      state.marketingTeam.push({ id: "M-" + Date.now() + Math.random(), name, phone: "", code: `MC-${String(state.marketingTeam.length + 1).padStart(3, "0")}` });
+      state.marketingTeam.push({
+        id: "M-" + Date.now() + Math.random(), name, phone: "",
+        code: `MC-${String(state.marketingTeam.length + 1).padStart(3, "0")}`,
+        passHash, fails: 0, lockUntil: 0
+      });
     });
     document.getElementById("mtBulkInput").value = "";
     saveState(); renderAll();
-    alert(`සාමාජිකයන් ${names.length} දෙනෙක් add කළා!`);
+    alert(`සාමාජිකයන් ${names.length} දෙනෙක් add කළා! (Default Password: 1234)`);
+  }
+
+  function unlockConsultant(id) {
+    const m = state.marketingTeam.find(x => x.id === id);
+    if (!m) return;
+    m.fails = 0;
+    m.lockUntil = 0;
+    saveState();
+    renderAll();
+    alert(`${m.name} සාර්ථකව Unlock කළා!`);
+  }
+
+  async function changeConsultantPassword(id) {
+    const m = state.marketingTeam.find(x => x.id === id);
+    if (!m) return;
+    const newPass = prompt(`${m.name} සඳහා අලුත් Password එක ඇතුළත් කරන්න:`);
+    if (!newPass) return;
+    m.passHash = await sha256(newPass.trim());
+    m.fails = 0;
+    m.lockUntil = 0;
+    saveState();
+    renderAll();
+    alert(`${m.name} ගේ Password එක update කළා!`);
   }
 
   function removeMarketingMember(id) {
@@ -407,6 +576,7 @@
     saveState(); renderAll();
   }
 
+  /* --- BOOKS & ORDERS --- */
   function addOrUpdateBook() {
     const name = document.getElementById("bookNameInput").value.trim();
     const price = Math.max(1, parseFloat(document.getElementById("bookPriceInput").value || "0"));
@@ -432,16 +602,28 @@
     document.getElementById("liveCommKPI").textContent = `LKR ${comm.toFixed(2)}`;
   }
 
+  function previewImg(src) {
+    if (!src) return;
+    document.getElementById("imgModalSrc").src = src;
+    document.getElementById("imgModal").classList.add("open");
+  }
+
+  function readPhoto(fileInput, cb) {
+    const f = fileInput.files && fileInput.files[0];
+    if (!f) return cb("");
+    const r = new FileReader();
+    r.onload = () => cb(r.result);
+    r.readAsDataURL(f);
+  }
+
   function addMarketingOrder() {
-    const officer = document.getElementById("mktOfficerInput").value.trim();
+    if (!activeConsultant) return alert("කරුණාකර login වන්න.");
     const customer = document.getElementById("mktCustNameInput").value.trim() || "Customer";
     const address = document.getElementById("mktCustAddressInput").value.trim() || "No Address";
     const book = state.books.find(b => b.id === document.getElementById("mktBookSelect").value);
     const qty = Math.max(1, parseInt(document.getElementById("mktQtyInput").value || "1", 10));
     const slipRef = document.getElementById("mktSlipInput").value.trim() || "-";
     const fileInp = document.getElementById("mktReceiptPhoto");
-
-    if (!officer) return alert("ඉහළින් ඔයාගේ නම තෝරන්න.");
     if (!book) return alert("Book එකක් තෝරන්න.");
 
     const saleTotal = book.price * qty;
@@ -449,7 +631,7 @@
 
     readPhoto(fileInp, photo => {
       state.receipts.unshift({
-        id: "ORD-" + Date.now(), date: todayISO(), officer, customer, address,
+        id: "ORD-" + Date.now(), date: todayISO(), officer: activeConsultant.name, customer, address,
         bookName: book.name, qty, commPct: book.commPct, saleTotal, commission, slipRef, photo, status: "Pending"
       });
       document.getElementById("mktCustNameInput").value = "";
@@ -458,7 +640,7 @@
       document.getElementById("mktQtyInput").value = "1";
       fileInp.value = "";
       saveState(); renderAll();
-      alert("Order & Receipt uploaded! Owner accept කළ පසු commission එක Total Earned එකට එකතු වේ.");
+      alert("Order & Receipt uploaded!");
     });
   }
 
@@ -467,7 +649,6 @@
     if (r) { r.status = status; saveState(); renderAll(); }
   }
 
-  // Export CSV specifically for Print Shop (NO consultant names, NO commissions!)
   function exportOrdersForPrintShop() {
     const dateFilter = document.getElementById("dispatchDateFilter").value;
     const list = state.receipts.filter(r => (!dateFilter || r.date === dateFilter) && r.status !== "Rejected");
@@ -483,7 +664,6 @@
         r.qty
       ]);
     });
-
     const csv = rows.map(e => e.join(",")).join("\n");
     const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
     const url = URL.createObjectURL(blob);
@@ -494,25 +674,24 @@
     URL.revokeObjectURL(url);
   }
 
-  function triggerAppReset() {
-    if (prompt("Enter Owner PIN:") !== OWNER_RESET_PIN) return alert("Wrong PIN!");
+  async function triggerAppReset() {
+    const p = prompt("Enter Owner Password to Reset:");
+    if ((await sha256(p || "")) !== state.ownerAuth.hash) return alert("Wrong Password!");
     if (!confirm("Reset all data?")) return;
     localStorage.removeItem(STORAGE_KEY);
     state = structuredClone(defaultState);
+    await initHashes();
+    logoutOwner();
+    logoutConsultant();
     renderAll();
   }
 
   function renderConsultantView() {
-    const officer = document.getElementById("mktOfficerInput").value.trim();
-    document.getElementById("activeConsultantName").textContent = officer || "None Selected";
-
-    const myOrders = officer
-      ? state.receipts.filter(r => r.officer.toLowerCase() === officer.toLowerCase())
-      : [];
-
+    if (!activeConsultant) return;
+    document.getElementById("activeConsultantName").textContent = activeConsultant.name;
+    const myOrders = state.receipts.filter(r => r.officer.toLowerCase() === activeConsultant.name.toLowerCase());
     const pendingComm = myOrders.filter(r => r.status === "Pending").reduce((s, r) => s + r.commission, 0);
     const approvedComm = myOrders.filter(r => r.status === "Approved").reduce((s, r) => s + r.commission, 0);
-
     document.getElementById("mktPendingSum").textContent = `LKR ${pendingComm.toFixed(2)}`;
     document.getElementById("mktApprovedSum").textContent = `LKR ${approvedComm.toFixed(2)}`;
 
@@ -528,17 +707,36 @@
           <td>${r.photo ? `<img src="${r.photo}" class="thumb" onclick="previewImg('${r.photo}')" />` : "-"}</td>
           <td><span class="pill ${cls}">${r.status}</span></td>
         </tr>`;
-    }).join("") || `<tr><td colspan="7" style="color:var(--muted);">${officer ? "No orders yet." : "ඉහළින් ඔයාගේ නම තෝරන්න."}</td></tr>`;
-
+    }).join("") || `<tr><td colspan="7" style="color:var(--muted);">No orders yet.</td></tr>`;
     calcLiveCommission();
   }
 
   function renderAll() {
+    const now = Date.now();
     document.getElementById("teamTotalBadge").textContent = `${state.marketingTeam.length} Consultants`;
     document.getElementById("mktTeamDatalist").innerHTML = state.marketingTeam.map(m => `<option value="${m.name}">${m.code}</option>`).join("");
-    document.getElementById("mtTableBody").innerHTML = state.marketingTeam.map((m, i) => `
-      <tr><td>${i + 1}</td><td><strong>${m.name}</strong></td><td>${m.phone || "-"}</td><td>${m.code}</td><td><button class="bad sm" onclick="removeMarketingMember('${m.id}')">Remove</button></td></tr>
-    `).join("");
+
+    document.getElementById("mtTableBody").innerHTML = state.marketingTeam.map((m, i) => {
+      const isLocked = m.lockUntil && m.lockUntil > now;
+      const statusHtml = isLocked
+        ? `<span class="pill bad">🔒 Locked (${formatRemaining(m.lockUntil - now)})</span>`
+        : `<span class="pill ok">Active</span>`;
+      return `
+        <tr>
+          <td>${i + 1}</td>
+          <td><strong>${m.name}</strong></td>
+          <td>${m.phone || "-"}</td>
+          <td>${m.code}</td>
+          <td>${statusHtml}</td>
+          <td>
+            <div style="display:flex; gap:5px; flex-wrap:wrap;">
+              ${isLocked ? `<button class="ok sm" onclick="unlockConsultant('${m.id}')">🔓 Unlock</button>` : ""}
+              <button class="sec sm" onclick="changeConsultantPassword('${m.id}')">🔑 Pass</button>
+              <button class="bad sm" onclick="removeMarketingMember('${m.id}')">Remove</button>
+            </div>
+          </td>
+        </tr>`;
+    }).join("");
 
     document.getElementById("booksTableBody").innerHTML = state.books.map(b => `
       <tr><td><strong>${b.name}</strong></td><td>LKR ${b.price}</td><td>${b.commPct}%</td><td>LKR ${((b.price * b.commPct)/100).toFixed(2)}</td><td><button class="bad sm" onclick="deleteBook('${b.id}')">Delete</button></td></tr>
@@ -568,7 +766,7 @@
     renderConsultantView();
   }
 
-  renderAll();
+  initHashes().then(() => renderAll());
 </script>
 </body>
 </html>
