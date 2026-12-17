@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cosmic Printers ERP | Smart GUI & Operations</title>
+  <title>Cosmic Printers ERP | Consultant Portal & Print Dispatch</title>
   <style>
     :root {
       --bg: #070d19;
@@ -96,25 +96,8 @@
     .pill.bad { color: var(--bad); border-color: var(--bad); }
     .pill.warn { color: var(--accent); border-color: var(--accent); }
     .box { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
-    .kpi { font-size: 18px; font-weight: 800; color: var(--accent); margin-top: 4px; }
-    .bar-row { margin-bottom: 9px; }
-    .bar-top { display: flex; justify-content: space-between; font-size: 12px; margin-bottom: 3px; }
-    .bar-bg { height: 12px; background: var(--card2); border-radius: 6px; overflow: hidden; border: 1px solid var(--border); }
-    .bar-fill { height: 100%; background: linear-gradient(90deg, var(--info), var(--accent2)); }
-    .notif-banner {
-      display: none; background: linear-gradient(90deg, #1e3a8a, #312e81);
-      border: 1px solid var(--info); color: #f0f9ff;
-      padding: 12px 16px; border-radius: 12px; margin-bottom: 14px;
-    }
+    .kpi { font-size: 20px; font-weight: 800; color: var(--accent); margin-top: 4px; }
     .thumb { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); cursor: pointer; }
-    .ai-photo-card {
-      background: var(--card2); border: 1px solid var(--border);
-      border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px;
-    }
-    .qr-card {
-      display: inline-flex; flex-direction: column; align-items: center; gap: 4px;
-      background: #fff; color: #000; padding: 10px; border-radius: 10px; margin-top: 10px;
-    }
     .scroll-table { max-height: 290px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; margin-top: 10px; }
     .scroll-table table { margin-top: 0; }
     .modal-bg {
@@ -133,7 +116,7 @@
 
 <header>
   <div class="brand-wrap">
-    <svg width="42" height="42" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
+    <svg width="40" height="40" viewBox="0 0 64 64" fill="none" xmlns="http://www.w3.org/2000/svg">
       <defs>
         <linearGradient id="g1" x1="0" y1="0" x2="64" y2="64" gradientUnits="userSpaceOnUse">
           <stop offset="0%" stop-color="#f59e0b"/>
@@ -146,303 +129,101 @@
       <circle cx="42" cy="24" r="3" fill="#10b981"/>
     </svg>
     <div class="brand-title">
-      COSMIC PRINTERS ERP
-      <span class="brand-sub" id="deptSub">Customer App • QR Inventory • Marketing Team • Finance Naya • Owner HQ</span>
+      COSMIC PRINTERS & AGENCY
+      <span class="brand-sub">Consultant Commission Portal • Owner HQ • Print Dispatch</span>
     </div>
   </div>
   <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-    <span class="pill ok">🔒 Export Disabled (Protected)</span>
-    <span class="pill" id="cloudBadge">Cloud: Local Secure</span>
+    <span class="pill ok">🔒 Protected (No JSON Export)</span>
   </div>
 </header>
 
 <div class="tabs" id="tabsBar">
-  <button class="tab active" data-tab="customer-app" onclick="openTab('customer-app', this)">🛍️ Customer App</button>
-  <button class="tab" data-tab="inventory-prod" onclick="openTab('inventory-prod', this)">📦 QR Inventory & Production</button>
-  <button class="tab" data-tab="marketing-tab" onclick="openTab('marketing-tab', this)">📣 Marketing Team & Orders</button>
-  <button class="tab" data-tab="finance-tab" onclick="openTab('finance-tab', this)">💳 Finance & Naya</button>
-  <button class="tab" data-tab="owner-tab" onclick="openTab('owner-tab', this)">👑 Owner HQ</button>
+  <button class="tab active" data-tab="marketing-tab" onclick="openTab('marketing-tab', this)">📣 Consultant Portal (Marketing)</button>
+  <button class="tab" data-tab="owner-tab" onclick="openTab('owner-tab', this)">👑 Owner HQ & Print Export</button>
 </div>
 
 <div class="wrap">
 
-  <!-- Notification Banner -->
-  <div id="customerAlertBox" class="notif-banner">
-    <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-      <div><strong>🔔 Customer App Notification:</strong> <span id="customerAlertText"></span></div>
-      <button class="sec sm" onclick="document.getElementById('customerAlertBox').style.display='none'">Dismiss</button>
-    </div>
-  </div>
+  <!-- 1. MARKETING CONSULTANT PORTAL -->
+  <div id="marketing-tab" class="panel active">
 
-  <!-- 1. CUSTOMER APP -->
-  <div id="customer-app" class="panel active">
-    <div class="card">
-      <h2>🛍️ Customer Order (අපිට Print කරන්න පුළුවන් දවස් පමණි)</h2>
-      <div class="g3">
+    <!-- Consultant Selector (Simulates Individual View) -->
+    <div class="card" style="border-color: var(--info);">
+      <h2>👤 ඔයාගේ ගිණුම තෝරන්න (Select Consultant Account)</h2>
+      <div class="g2">
         <div>
-          <label>Customer Name</label>
-          <input id="custNameInput" placeholder="උදා: Kasun" />
-        </div>
-        <div>
-          <label>Marketing Rep (Optional)</label>
-          <input id="custRepInput" list="mktTeamDatalist" placeholder="Search rep name..." />
-        </div>
-        <div>
-          <label>Payment Method (BD / COD පමණි)</label>
-          <select id="custPayInput">
-            <option value="BD">Bank Deposit (BD - Priority)</option>
-            <option value="COD">Cash on Delivery (COD)</option>
-          </select>
-        </div>
-      </div>
-
-      <div class="g4" style="margin-top:12px;">
-        <div>
-          <label>Paper Type</label>
-          <select id="custPaperInput">
-            <option value="A4 B&W">A4 B&W</option>
-            <option value="A4 Colour">A4 Colour</option>
-            <option value="Photo 135gsm">Photo 135gsm</option>
-            <option value="Photo 230gsm">Photo 230gsm</option>
-            <option value="A3 B&W">A3 B&W</option>
-          </select>
-        </div>
-        <div>
-          <label>Sheets Count</label>
-          <input type="number" id="custSheetsInput" value="100" min="1" />
-        </div>
-        <div>
-          <label>Rate per Sheet (LKR)</label>
-          <input type="number" id="custRateInput" value="10" min="0" step="0.5" />
-        </div>
-        <div>
-          <label>Available Print Date</label>
-          <select id="custAvailableDateSelect"></select>
-        </div>
-      </div>
-
-      <button style="margin-top:12px;" onclick="addCustomerOrder()">➕ Add Customer Order</button>
-
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Order ID</th><th>Customer</th><th>Rep</th><th>Paper</th><th>Sheets</th><th>Print Date</th><th>Total</th><th>Payment</th></tr>
-          </thead>
-          <tbody id="customerOrdersBody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>🎨 AI-Style Print & Studio Showcase (GUI Gallery)</h2>
-      <div class="g3">
-        <div class="ai-photo-card">
-          <svg viewBox="0 0 240 120" style="width:100%; border-radius:8px; background:#091120;">
-            <rect x="15" y="15" width="210" height="90" rx="10" fill="#172554"/>
-            <rect x="30" y="30" width="80" height="60" rx="6" fill="#f59e0b"/>
-            <rect x="122" y="34" width="88" height="12" rx="4" fill="#38bdf8"/>
-            <rect x="122" y="54" width="66" height="10" rx="4" fill="#a78bfa"/>
-            <rect x="122" y="72" width="76" height="10" rx="4" fill="#34d399"/>
-          </svg>
-          <strong style="font-size:13px;">High-Speed Tute & Cover Studio</strong>
-          <span style="font-size:11px; color:var(--muted);">AI-styled visual layout for print & binding</span>
-        </div>
-        <div class="ai-photo-card">
-          <svg viewBox="0 0 240 120" style="width:100%; border-radius:8px; background:#091120;">
-            <rect x="15" y="15" width="210" height="90" rx="10" fill="#1e1b4b"/>
-            <circle cx="70" cy="60" r="26" fill="#8b5cf6"/>
-            <path d="M58 60 L67 69 L83 52" stroke="#fff" stroke-width="4" fill="none"/>
-            <rect x="112" y="36" width="96" height="12" rx="4" fill="#f59e0b"/>
-            <rect x="112" y="56" width="80" height="10" rx="4" fill="#94a3b8"/>
-          </svg>
-          <strong style="font-size:13px;">Smart QR Stock & Wastage Check</strong>
-          <span style="font-size:11px; color:var(--muted);">Scan items & reward low wastage with treats</span>
-        </div>
-        <div class="ai-photo-card">
-          <svg viewBox="0 0 240 120" style="width:100%; border-radius:8px; background:#091120;">
-            <rect x="15" y="15" width="210" height="90" rx="10" fill="#064e3b"/>
-            <rect x="32" y="68" width="24" height="22" rx="3" fill="#34d399"/>
-            <rect x="66" y="52" width="24" height="38" rx="3" fill="#38bdf8"/>
-            <rect x="100" y="36" width="24" height="54" rx="3" fill="#f59e0b"/>
-            <rect x="138" y="40" width="70" height="12" rx="4" fill="#ecfdf5"/>
-            <rect x="138" y="60" width="54" height="10" rx="4" fill="#a7f3d0"/>
-          </svg>
-          <strong style="font-size:13px;">Book Commissions & Marketing Hub</strong>
-          <span style="font-size:11px; color:var(--muted);">Auto-calculate commissions & verify slips</span>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 2. QR INVENTORY & PRODUCTION -->
-  <div id="inventory-prod" class="panel">
-    <div class="g2">
-      <div class="card">
-        <h2>📥 Add Stock by Category (QR / Barcode)</h2>
-        <div class="g2">
-          <div>
-            <label>QR / Barcode Value</label>
-            <input id="invCodeInput" placeholder="උදා: QR-P230-01" />
-          </div>
-          <div>
-            <label>Item Category</label>
-            <select id="invCategoryInput">
-              <option value="Paper">Paper</option>
-              <option value="Photo Paper">Photo Paper</option>
-              <option value="Ink / Toner">Ink / Toner</option>
-              <option value="Machine Part">Machine Part</option>
-              <option value="Binding / Other">Binding / Other</option>
-            </select>
-          </div>
-          <div>
-            <label>Item Name</label>
-            <input id="invNameInput" placeholder="උදා: Photo Glossy 230gsm" />
-          </div>
-          <div>
-            <label>Qty & Unit Cost (LKR)</label>
-            <div style="display:flex; gap:6px;">
-              <input type="number" id="invQtyInput" value="200" min="1" placeholder="Qty" />
-              <input type="number" id="invCostInput" value="40" min="0" step="0.5" placeholder="Cost" />
-            </div>
-          </div>
-        </div>
-        <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap;">
-          <button onclick="addInventoryItem()">➕ Add Inventory Item</button>
-          <button class="sec" onclick="generateQR()">🏷️ Generate QR Label</button>
-        </div>
-        <div id="qrLabelOutput"></div>
-      </div>
-
-      <div class="card">
-        <h2>📷 Scan Item for Production</h2>
-        <div class="g2">
-          <div>
-            <label>Scan / Enter QR or Barcode</label>
-            <input id="scanCodeInput" placeholder="Scan or pick code..." list="invCodesList" />
-            <datalist id="invCodesList"></datalist>
-          </div>
-          <div>
-            <label>Qty Taken to Print</label>
-            <input type="number" id="scanQtyInput" value="25" min="1" />
-          </div>
-        </div>
-        <button class="ok" style="margin-top:10px;" onclick="scanItemForPrint()">🔍 Scan & Start Printing</button>
-        <div class="box" style="margin-top:10px; font-size:13px;">
-          <strong>Currently Printing Item:</strong> <span id="activePrintItemLabel">None scanned yet</span>
-        </div>
-      </div>
-    </div>
-
-    <div class="card">
-      <h2>📦 Inventory Stock</h2>
-      <div class="table-wrap">
-        <table>
-          <thead><tr><th>QR / Barcode</th><th>Category</th><th>Item Name</th><th>Stock Qty</th><th>Unit Cost</th></tr></thead>
-          <tbody id="inventoryTableBody"></tbody>
-        </table>
-      </div>
-    </div>
-
-    <div class="g2">
-      <div class="card">
-        <h2>🗑️ Wastage Photo + Treat Check</h2>
-        <div class="g2">
-          <div><label>Wastage Qty</label><input type="number" id="wasteQtyInput" value="2" min="0" /></div>
-          <div><label>Reason</label><input id="wasteReasonInput" placeholder="Misprint / Jam" /></div>
-        </div>
-        <div style="margin-top:10px;"><label>Wastage Photo</label><input type="file" id="wastePhotoFile" accept="image/*" /></div>
-        <button style="margin-top:10px;" onclick="addWastageRecord()">➕ Add Wastage Record</button>
-        <div id="treatBanner" class="box" style="margin-top:10px; font-size:13px;"></div>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Photo</th><th>Reason</th><th>Qty</th><th>Date</th></tr></thead>
-            <tbody id="wastageTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-
-      <div class="card">
-        <h2>🧾 Production Daily Other Expenses</h2>
-        <div class="g2">
-          <div><label>Expense Title</label><input id="otherExpTitleInput" placeholder="Tea / Small repair" /></div>
-          <div><label>Amount (LKR)</label><input type="number" id="otherExpAmtInput" value="500" min="1" /></div>
-        </div>
-        <div style="margin-top:10px;"><label>Bill / Item Photo</label><input type="file" id="otherExpPhotoFile" accept="image/*" /></div>
-        <button style="margin-top:10px;" onclick="addOtherExpense()">➕ Add Daily Expense</button>
-        <div class="table-wrap">
-          <table>
-            <thead><tr><th>Photo</th><th>Expense</th><th>Amount</th><th>Date</th></tr></thead>
-            <tbody id="otherExpTableBody"></tbody>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
-
-  <!-- 3. MARKETING TEAM & BOOK ORDER UPLOAD -->
-  <div id="marketing-tab" class="panel">
-    <div class="card">
-      <h2>📣 Marketing Order Upload (Book අනුව Commission & Receipt Upload)</h2>
-      <p style="font-size:12px; color:var(--muted); margin-top:0;">
-        ඔයාගේ නම තෝරාගෙන, විකුණපු Book එක සහ Quantity එක දුන්නම <strong>Commission</strong> එක ඉබේම හැදෙනවා. <strong>Payment Receipt</strong> photo එක අනිවාර්යයෙන් upload කරන්න.
-      </p>
-
-      <div class="g3">
-        <div>
-          <label>Marketing Member Name (Search / Select)</label>
-          <input id="mktOfficerInput" list="mktTeamDatalist" placeholder="Type name to search..." oninput="renderMarketingStats(); calcLiveCommission();" />
+          <label>ඔයාගේ නම තෝරන්න හෝ search කරන්න</label>
+          <input id="mktOfficerInput" list="mktTeamDatalist" placeholder="Type your name..." oninput="renderConsultantView()" />
           <datalist id="mktTeamDatalist"></datalist>
+        </div>
+        <div style="display:flex; align-items:flex-end;">
+          <div class="box" style="width:100%; padding:8px 12px;">
+            <span style="font-size:11px; color:var(--muted);">Active View:</span>
+            <strong id="activeConsultantName" style="color:var(--info); margin-left:6px;">None Selected</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Individual Commission KPIs -->
+      <div class="g3" style="margin-top:14px;">
+        <div class="box" style="border-color: var(--accent);">
+          <div style="font-size:12px; color:var(--muted);">මෙම Order එකෙන් ලැබෙන Commission</div>
+          <div class="kpi" id="liveCommKPI" style="color:var(--accent);">LKR 0.00</div>
+        </div>
+        <div class="box" style="border-color: var(--info);">
+          <div style="font-size:12px; color:var(--muted);">Pending Commission (Owner Accept නොකළ)</div>
+          <div class="kpi" id="mktPendingSum" style="color:var(--info);">LKR 0.00</div>
+        </div>
+        <div class="box" style="border-color: var(--ok);">
+          <div style="font-size:12px; color:var(--muted);">Total Earned (මෙතෙක් ලැබුණු මුළු Commission)</div>
+          <div class="kpi" id="mktApprovedSum" style="color:var(--ok);">LKR 0.00</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Upload Order Form -->
+    <div class="card">
+      <h2>📤 New Order & Payment Receipt Upload</h2>
+      <div class="g3">
+        <div>
+          <label>Select Book (Price & Commission %)</label>
+          <select id="mktBookSelect" onchange="calcLiveCommission()"></select>
+        </div>
+        <div>
+          <label>Quantity (පොත් ගණන)</label>
+          <input type="number" id="mktQtyInput" value="1" min="1" oninput="calcLiveCommission()" />
         </div>
         <div>
           <label>Customer Name & Phone</label>
           <input id="mktCustNameInput" placeholder="උදා: Kasun - 0771234567" />
         </div>
+      </div>
+
+      <div class="g2" style="margin-top:12px;">
         <div>
-          <label>Select Book (Price & Commission %)</label>
-          <select id="mktBookSelect" onchange="calcLiveCommission()"></select>
+          <label>Customer Delivery Address (මෙතන Paste කරන්න)</label>
+          <textarea id="mktCustAddressInput" rows="2" placeholder="No. 12, Temple Road, Ratnapura"></textarea>
+        </div>
+        <div>
+          <label>Bank Slip Ref # & Payment Receipt Photo</label>
+          <div style="display:flex; flex-direction:column; gap:6px;">
+            <input id="mktSlipInput" placeholder="Slip Ref / Date (උදා: BOC-1234)" />
+            <input type="file" id="mktReceiptPhoto" accept="image/*" />
+          </div>
         </div>
       </div>
 
-      <div class="g4" style="margin-top:12px;">
-        <div>
-          <label>Book Quantity</label>
-          <input type="number" id="mktQtyInput" value="1" min="1" oninput="calcLiveCommission()" />
-        </div>
-        <div>
-          <label>Receipt / Bank Slip Ref #</label>
-          <input id="mktSlipInput" placeholder="Slip #001" />
-        </div>
-        <div>
-          <label>Payment Receipt Photo</label>
-          <input type="file" id="mktReceiptPhoto" accept="image/*" />
-        </div>
-        <div class="box" style="padding:8px 10px; display:flex; flex-direction:column; justify-content:center;">
-          <span style="font-size:11px; color:var(--muted);">Auto-Calc Total / Commission</span>
-          <strong id="liveCommPreview" style="font-size:13px; color:var(--ok);">LKR 0 / Comm: LKR 0</strong>
-        </div>
-      </div>
+      <button style="margin-top:12px; width:100%;" onclick="addMarketingOrder()">✅ Submit Order & Receipt</button>
+    </div>
 
-      <button style="margin-top:12px;" onclick="addMarketingOrder()">📤 Upload Order & Payment Receipt</button>
-
-      <div class="g3" style="margin-top:14px;">
-        <div class="box">
-          <div style="font-size:12px; color:var(--muted);">Selected Member's Approved Commission</div>
-          <div class="kpi" id="mktApprovedSum">LKR 0.00</div>
-        </div>
-        <div class="box">
-          <div style="font-size:12px; color:var(--muted);">Selected Member's Pending Orders</div>
-          <div class="kpi" id="mktPendingNum" style="color:var(--info);">0</div>
-        </div>
-        <div class="box">
-          <div style="font-size:12px; color:var(--muted);">Total Marketing Team Members</div>
-          <div class="kpi" id="mktTeamCountKPI" style="color:var(--accent2);">0</div>
-        </div>
-      </div>
-
+    <!-- Individual Order History -->
+    <div class="card">
+      <h2>📋 මගේ Orders & Commissions ඉතිහාසය</h2>
       <div class="table-wrap">
         <table>
           <thead>
-            <tr><th>Date</th><th>Member</th><th>Customer & Ref</th><th>Book (Qty)</th><th>Sale</th><th>Commission</th><th>Receipt</th><th>Status</th></tr>
+            <tr><th>Date</th><th>Customer & Address</th><th>Book (Qty)</th><th>Sale</th><th>Commission</th><th>Receipt</th><th>Status</th></tr>
           </thead>
           <tbody id="mktTableBody"></tbody>
         </table>
@@ -450,69 +231,60 @@
     </div>
   </div>
 
-  <!-- 4. FINANCE & NAYA -->
-  <div id="finance-tab" class="panel">
-    <div class="card">
-      <h2>💳 Finance Naya Management & Customer Notification</h2>
-      <div class="g4">
+  <!-- 2. OWNER HQ -->
+  <div id="owner-tab" class="panel">
+
+    <!-- PRINT SHOP DISPATCH (EXCEL / CSV DOWNLOAD) -->
+    <div class="card" style="border-color: var(--ok);">
+      <h2>
+        <span>🖨️ Print Shop Dispatch Export (වෙනත් Print Shop එකට යවන්න)</span>
+        <button class="ok sm" onclick="exportOrdersForPrintShop()">⬇️ Download Excel (CSV) for Print Shop</button>
+      </h2>
+      <p style="font-size:12px; color:var(--muted); margin-top:0;">
+        මේකෙන් download වෙන්නේ <strong>Customer Name, Phone, Address, Book Name, Quantity</strong> ටික විතරයි. ඔයාගේ marketing team members ලාගේ නම් හෝ commission ගණන් කිසිවක් Print Shop එකට යන්නේ නැහැ!
+      </p>
+      <div class="g2">
         <div>
-          <label>Naya Type</label>
-          <select id="nayaTypeInput">
-            <option value="SIR_OWES_US">Sir Apita Wena Naya</option>
-            <option value="WE_OWE_SUPPLIER">Api Badu Ganna Ayata Wena Naya</option>
-          </select>
+          <label>Filter by Date (දවස අනුව filter කරන්න — හිස්ව තිබ්බොත් ඔක්කොම)</label>
+          <input type="date" id="dispatchDateFilter" />
         </div>
-        <div><label>Name</label><input id="nayaPartyInput" placeholder="Kasun / Paper Supplier" /></div>
-        <div><label>Amount (LKR)</label><input type="number" id="nayaAmtInput" value="3500" min="1" /></div>
-        <div><label>Due Date</label><input type="date" id="nayaDueInput" /></div>
+        <div style="display:flex; align-items:flex-end;">
+          <span class="pill" id="dispatchCountBadge">0 Orders Ready</span>
+        </div>
       </div>
-      <button style="margin-top:10px;" onclick="addNaya()">➕ Add Naya Record</button>
+    </div>
 
-      <div class="g2" style="margin-top:12px;">
-        <div class="box"><div style="font-size:12px; color:var(--muted);">Sirla Apita Wena Naya</div><div class="kpi" id="sirNayaTotal">LKR 0.00</div></div>
-        <div class="box"><div style="font-size:12px; color:var(--muted);">Api Badu Ganna Ayata Wena Naya</div><div class="kpi" id="supNayaTotal" style="color:var(--bad);">LKR 0.00</div></div>
-      </div>
-
+    <!-- APPROVALS -->
+    <div class="card">
+      <h2>✅ Marketing Orders & Payment Receipt Approvals</h2>
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Type</th><th>Name</th><th>Amount</th><th>Due Date</th><th>Status</th><th>Actions</th></tr></thead>
-          <tbody id="nayaTableBody"></tbody>
+          <thead>
+            <tr><th>Date</th><th>Consultant</th><th>Customer & Address</th><th>Book (Qty)</th><th>Commission</th><th>Receipt</th><th>Action</th></tr>
+          </thead>
+          <tbody id="approvalTableBody"></tbody>
         </table>
       </div>
     </div>
-  </div>
 
-  <!-- 5. OWNER HQ -->
-  <div id="owner-tab" class="panel">
-
-    <!-- MARKETING TEAM MANAGEMENT (FOR HUNDREDS OF MEMBERS) -->
+    <!-- MARKETING TEAM MANAGEMENT -->
     <div class="card">
       <h2>
-        <span>👥 Marketing Team Members (සිය ගණනක් වුණත් Add කරන්න)</span>
-        <span class="pill" id="teamTotalBadge">0 Members</span>
+        <span>👥 Marketing Consultants (සිය ගණනක් වුණත් Add කරන්න)</span>
+        <span class="pill" id="teamTotalBadge">0 Consultants</span>
       </h2>
       <div class="g4">
-        <div><label>Member Name</label><input id="mtNameInput" placeholder="උදා: Kasun Perera" /></div>
+        <div><label>Consultant Name</label><input id="mtNameInput" placeholder="උදා: Kasun Perera" /></div>
         <div><label>Phone (Optional)</label><input id="mtPhoneInput" placeholder="0771234567" /></div>
-        <div><label>Code / ID (Optional)</label><input id="mtCodeInput" placeholder="MKT-001" /></div>
+        <div><label>Code / ID</label><input id="mtCodeInput" placeholder="MC-001" /></div>
         <div style="display:flex; align-items:flex-end;">
-          <button style="width:100%;" onclick="addMarketingMember()">➕ Add Member</button>
+          <button style="width:100%;" onclick="addMarketingMember()">➕ Add</button>
         </div>
       </div>
-
-      <!-- Bulk Add Option -->
-      <div style="margin-top:12px; padding-top:12px; border-top:1px dashed var(--border);">
-        <label>Bulk Add (ගොඩක් අය එකපාර add කරන්න — එක් එක් නම වෙනම පේළියක හෝ කොමාවකින් වෙන් කරලා paste කරන්න)</label>
-        <div style="display:flex; gap:8px; flex-wrap:wrap;">
-          <textarea id="mtBulkInput" rows="2" placeholder="Kamal, Nimal, Sunil&#10;Amara&#10;Nuwan" style="flex:1; min-width:220px;"></textarea>
-          <button class="ok" onclick="bulkAddMarketingMembers()">➕ Bulk Add Names</button>
-        </div>
+      <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+        <textarea id="mtBulkInput" rows="2" placeholder="Bulk Add: නම් ටික කොමාවෙන් හෝ වෙනම පේළියේ paste කරන්න..." style="flex:1;"></textarea>
+        <button class="ok" onclick="bulkAddMarketingMembers()">➕ Bulk Add</button>
       </div>
-
-      <div style="margin-top:12px;">
-        <input id="mtSearchInput" placeholder="🔍 Search member by name, phone or code..." oninput="renderMarketingTeam()" />
-      </div>
-
       <div class="scroll-table">
         <table>
           <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Code</th><th>Action</th></tr></thead>
@@ -523,98 +295,53 @@
 
     <!-- BOOKS & COMMISSION SETTINGS -->
     <div class="card">
-      <h2>📚 Books & Commission % Settings (එක් එක් පොතට අදාළ Commission %)</h2>
+      <h2>📚 Books & Commission % Settings</h2>
       <div class="g4">
-        <div><label>Book Title (පොතේ නම)</label><input id="bookNameInput" placeholder="උදා: Grade 11 Maths" /></div>
-        <div><label>Unit Price (LKR)</label><input type="number" id="bookPriceInput" value="1000" min="1" /></div>
+        <div><label>Book Title</label><input id="bookNameInput" placeholder="Grade 11 Maths" /></div>
+        <div><label>Price (LKR)</label><input type="number" id="bookPriceInput" value="1000" min="1" /></div>
         <div><label>Commission (%)</label><input type="number" id="bookCommInput" value="10" min="0" max="100" step="0.5" /></div>
         <div style="display:flex; align-items:flex-end;">
-          <button style="width:100%;" onclick="addOrUpdateBook()">➕ Add / Update Book</button>
+          <button style="width:100%;" onclick="addOrUpdateBook()">➕ Add / Update</button>
         </div>
       </div>
-
       <div class="table-wrap">
         <table>
-          <thead><tr><th>Book Title</th><th>Price (LKR)</th><th>Commission (%)</th><th>Comm. per Book</th><th>Action</th></tr></thead>
+          <thead><tr><th>Book Title</th><th>Price</th><th>Comm %</th><th>Comm / Book</th><th>Action</th></tr></thead>
           <tbody id="booksTableBody"></tbody>
         </table>
       </div>
     </div>
 
-    <!-- MARKETING ORDER & RECEIPT APPROVAL -->
-    <div class="card">
-      <h2>✅ Marketing Orders & Payment Receipt Approvals</h2>
-      <div class="table-wrap">
-        <table>
-          <thead>
-            <tr><th>Date</th><th>Member</th><th>Customer & Ref</th><th>Book (Qty)</th><th>Sale</th><th>Commission</th><th>Receipt</th><th>Action</th></tr>
-          </thead>
-          <tbody id="approvalTableBody"></tbody>
-        </table>
-      </div>
+    <div class="card" style="border-color: var(--bad);">
+      <h2 style="color:#fca5a5;">⚠️ Danger Zone</h2>
+      <button class="bad" onclick="triggerAppReset()">🛑 App Reset (PIN: 1234)</button>
     </div>
 
-    <div class="g2">
-      <div class="card">
-        <h2>💼 Wastage & General Settings</h2>
-        <div class="g2">
-          <div><label>Max Wastage Limit for Treat</label><input type="number" id="cfgWasteLimit" value="5" min="0" onchange="saveConfig()" /></div>
-          <div><label>Period for Chart</label>
-            <select id="chartPeriodSelect" onchange="renderPaperChart()">
-              <option value="daily">Daily (Today)</option>
-              <option value="monthly">Monthly (This Month)</option>
-            </select>
-          </div>
-        </div>
-        <div id="paperChartBox" style="margin-top:12px;"></div>
-      </div>
-
-      <div class="card" style="border-color: var(--bad);">
-        <h2 style="color:#fca5a5;">⚠️ Danger Zone — App Reset</h2>
-        <p style="font-size:12px; color:var(--muted); margin-top:0;">
-          සියලුම local data reset කිරීමට පහළ <strong>App Reset</strong> button එක click කර Password (<code>1234</code>) confirm කරන්න.
-        </p>
-        <button class="bad" onclick="triggerAppReset()">🛑 App Reset</button>
-      </div>
-    </div>
   </div>
-
 </div>
 
-<!-- Receipt Image Preview Modal -->
+<!-- Receipt Preview Modal -->
 <div id="imgModal" class="modal-bg" onclick="this.classList.remove('open')">
   <div class="modal-box" onclick="event.stopPropagation()">
     <img id="imgModalSrc" src="" alt="Receipt Preview" />
-    <div style="margin-top:10px;">
-      <button class="sec sm" onclick="document.getElementById('imgModal').classList.remove('open')">Close</button>
-    </div>
+    <div style="margin-top:10px;"><button class="sec sm" onclick="document.getElementById('imgModal').classList.remove('open')">Close</button></div>
   </div>
 </div>
 
 <script>
   const OWNER_RESET_PIN = "1234";
-  const STORAGE_KEY = "cosmic_printers_erp_v6";
+  const STORAGE_KEY = "cosmic_agency_erp_v7";
 
   const defaultState = {
-    config: { maxWasteLimit: 5 },
-    activePrintingItem: "None scanned yet",
     marketingTeam: [
-      { id: "MKT-1", name: "Nimal", phone: "0771112223", code: "MKT-001" },
-      { id: "MKT-2", name: "Kasun", phone: "0712223334", code: "MKT-002" }
+      { id: "MC-1", name: "Nimal", phone: "0771112223", code: "MC-001" },
+      { id: "MC-2", name: "Kasun", phone: "0712223334", code: "MC-002" }
     ],
     books: [
       { id: "B1", name: "A/L Physics Paper Pack", price: 1200, commPct: 10 },
       { id: "B2", name: "O/L Maths Past Papers", price: 950, commPct: 8 }
     ],
-    inventory: [
-      { code: "QR-A4-80-01", category: "Paper", name: "A4 80gsm Copy Paper", qty: 2000, cost: 5 },
-      { code: "QR-P135-01", category: "Photo Paper", name: "Photo 135gsm", qty: 300, cost: 30 }
-    ],
-    orders: [],
-    wastage: [],
-    otherExpenses: [],
-    receipts: [],
-    nayas: []
+    receipts: []
   };
 
   let state = loadState();
@@ -622,20 +349,11 @@
   function loadState() {
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
-      if (!raw) return structuredClone(defaultState);
-      const parsed = JSON.parse(raw);
-      return { ...structuredClone(defaultState), ...parsed };
-    } catch {
-      return structuredClone(defaultState);
-    }
+      return raw ? { ...structuredClone(defaultState), ...JSON.parse(raw) } : structuredClone(defaultState);
+    } catch { return structuredClone(defaultState); }
   }
-
-  function saveState() {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-  }
-
+  function saveState() { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
   function todayISO() { return new Date().toISOString().slice(0, 10); }
-  function monthISO() { return new Date().toISOString().slice(0, 7); }
 
   function openTab(tabId, btn) {
     document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
@@ -659,440 +377,197 @@
     r.readAsDataURL(f);
   }
 
-  function populateAvailableDates() {
-    const sel = document.getElementById("custAvailableDateSelect");
-    const options = [];
-    const cur = new Date();
-    for (let i = 0; i < 14 && options.length < 8; i++) {
-      const d = new Date(cur);
-      d.setDate(cur.getDate() + i);
-      if (d.getDay() !== 0) {
-        const iso = d.toISOString().slice(0, 10);
-        const label = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) + ` (${iso})`;
-        options.push(`<option value="${iso}">${label}</option>`);
-      }
-    }
-    sel.innerHTML = options.join("");
-  }
-
-  /* --- CUSTOMER ORDERS --- */
-  function addCustomerOrder() {
-    const customer = document.getElementById("custNameInput").value.trim() || "Customer";
-    const rep = document.getElementById("custRepInput").value.trim() || "Direct";
-    const payMethod = document.getElementById("custPayInput").value;
-    const paperType = document.getElementById("custPaperInput").value;
-    const sheets = Math.max(1, parseInt(document.getElementById("custSheetsInput").value || "1", 10));
-    const rate = Math.max(0, parseFloat(document.getElementById("custRateInput").value || "0"));
-    const printDate = document.getElementById("custAvailableDateSelect").value || todayISO();
-
-    state.orders.unshift({
-      id: "ORD-" + Math.floor(1000 + Math.random() * 9000),
-      date: todayISO(), printDate, customer, rep, payMethod, paperType, sheets, total: sheets * rate
-    });
-    saveState();
-    renderAll();
-  }
-
-  /* --- INVENTORY & QR --- */
-  function generateQR() {
-    const code = (document.getElementById("invCodeInput").value || "").trim() || "QR-ITEM";
-    const cat = document.getElementById("invCategoryInput").value;
-    const name = (document.getElementById("invNameInput").value || "").trim() || cat;
-    const src = `https://api.qrserver.com/v1/create-qr-code/?size=110x110&data=${encodeURIComponent(code)}`;
-    document.getElementById("qrLabelOutput").innerHTML = `
-      <div class="qr-card">
-        <img src="${src}" width="110" height="110" alt="QR ${code}" />
-        <strong style="font-size:12px;">${code}</strong>
-        <span style="font-size:11px;">${cat} — ${name}</span>
-      </div>`;
-  }
-
-  function addInventoryItem() {
-    const code = document.getElementById("invCodeInput").value.trim();
-    const category = document.getElementById("invCategoryInput").value;
-    const name = document.getElementById("invNameInput").value.trim();
-    const qty = Math.max(1, parseInt(document.getElementById("invQtyInput").value || "1", 10));
-    const cost = Math.max(0, parseFloat(document.getElementById("invCostInput").value || "0"));
-    if (!code || !name) return alert("QR/Barcode සහ Item Name ඇතුළත් කරන්න.");
-    const existing = state.inventory.find(i => i.code.toLowerCase() === code.toLowerCase());
-    if (existing) { existing.category = category; existing.name = name; existing.qty += qty; existing.cost = cost; }
-    else { state.inventory.push({ code, category, name, qty, cost }); }
-    document.getElementById("invCodeInput").value = "";
-    document.getElementById("invNameInput").value = "";
-    saveState();
-    renderAll();
-  }
-
-  function scanItemForPrint() {
-    const code = document.getElementById("scanCodeInput").value.trim();
-    const take = Math.max(1, parseInt(document.getElementById("scanQtyInput").value || "1", 10));
-    const item = state.inventory.find(i => i.code.toLowerCase() === code.toLowerCase());
-    if (!item) return alert("මෙම QR/Barcode code එක Inventory එකේ නැත.");
-    if (item.qty < take) return alert("Stock ප්‍රමාණවත් නැත.");
-    item.qty -= take;
-    state.activePrintingItem = `[${item.category}] ${item.name} (${item.code}) — Taken: ${take}`;
-    document.getElementById("scanCodeInput").value = "";
-    saveState();
-    renderAll();
-  }
-
-  function addWastageRecord() {
-    const qty = Math.max(0, parseInt(document.getElementById("wasteQtyInput").value || "0", 10));
-    const reason = document.getElementById("wasteReasonInput").value.trim() || "Wastage";
-    const fileInp = document.getElementById("wastePhotoFile");
-    readPhoto(fileInp, photo => {
-      state.wastage.unshift({ date: todayISO(), qty, reason, photo });
-      fileInp.value = "";
-      document.getElementById("wasteReasonInput").value = "";
-      saveState();
-      renderAll();
-    });
-  }
-
-  function addOtherExpense() {
-    const title = document.getElementById("otherExpTitleInput").value.trim() || "Other Expense";
-    const amount = Math.max(0, parseFloat(document.getElementById("otherExpAmtInput").value || "0"));
-    const fileInp = document.getElementById("otherExpPhotoFile");
-    readPhoto(fileInp, photo => {
-      state.otherExpenses.unshift({ date: todayISO(), title, amount, photo });
-      fileInp.value = "";
-      document.getElementById("otherExpTitleInput").value = "";
-      saveState();
-      renderAll();
-    });
-  }
-
-  /* --- MARKETING TEAM MANAGEMENT --- */
   function addMarketingMember() {
     const name = document.getElementById("mtNameInput").value.trim();
     const phone = document.getElementById("mtPhoneInput").value.trim();
-    const code = document.getElementById("mtCodeInput").value.trim() || `MKT-${String(state.marketingTeam.length + 1).padStart(3, "0")}`;
-    if (!name) return alert("Member නම ඇතුළත් කරන්න.");
+    const code = document.getElementById("mtCodeInput").value.trim() || `MC-${String(state.marketingTeam.length + 1).padStart(3, "0")}`;
+    if (!name) return alert("Name එක දාන්න.");
     state.marketingTeam.push({ id: "M-" + Date.now() + Math.random(), name, phone, code });
     document.getElementById("mtNameInput").value = "";
     document.getElementById("mtPhoneInput").value = "";
     document.getElementById("mtCodeInput").value = "";
-    saveState();
-    renderAll();
+    saveState(); renderAll();
   }
 
   function bulkAddMarketingMembers() {
     const raw = document.getElementById("mtBulkInput").value.trim();
-    if (!raw) return alert("නම් ලැයිස්තුව paste කරන්න.");
+    if (!raw) return alert("නම් paste කරන්න.");
     const names = raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
     names.forEach(name => {
-      const code = `MKT-${String(state.marketingTeam.length + 1).padStart(3, "0")}`;
-      state.marketingTeam.push({ id: "M-" + Date.now() + Math.random(), name, phone: "", code });
+      state.marketingTeam.push({ id: "M-" + Date.now() + Math.random(), name, phone: "", code: `MC-${String(state.marketingTeam.length + 1).padStart(3, "0")}` });
     });
     document.getElementById("mtBulkInput").value = "";
-    saveState();
-    renderAll();
-    alert(`සාර්ථකව සාමාජිකයන් ${names.length} දෙනෙක් එකතු කළා!`);
+    saveState(); renderAll();
+    alert(`සාමාජිකයන් ${names.length} දෙනෙක් add කළා!`);
   }
 
   function removeMarketingMember(id) {
-    if (!confirm("මෙම සාමාජිකයා ඉවත් කරන්නද?")) return;
+    if (!confirm("Remove this consultant?")) return;
     state.marketingTeam = state.marketingTeam.filter(m => m.id !== id);
-    saveState();
-    renderAll();
+    saveState(); renderAll();
   }
 
-  /* --- BOOKS & COMMISSION % --- */
   function addOrUpdateBook() {
     const name = document.getElementById("bookNameInput").value.trim();
     const price = Math.max(1, parseFloat(document.getElementById("bookPriceInput").value || "0"));
     const commPct = Math.max(0, Math.min(100, parseFloat(document.getElementById("bookCommInput").value || "0")));
-    if (!name) return alert("පොතේ නම ඇතුළත් කරන්න.");
-
-    const existing = state.books.find(b => b.name.toLowerCase() === name.toLowerCase());
-    if (existing) {
-      existing.price = price;
-      existing.commPct = commPct;
-    } else {
-      state.books.push({ id: "B-" + Date.now(), name, price, commPct });
-    }
+    if (!name) return alert("Book Title දාන්න.");
+    const ex = state.books.find(b => b.name.toLowerCase() === name.toLowerCase());
+    if (ex) { ex.price = price; ex.commPct = commPct; }
+    else { state.books.push({ id: "B-" + Date.now(), name, price, commPct }); }
     document.getElementById("bookNameInput").value = "";
-    saveState();
-    renderAll();
+    saveState(); renderAll();
   }
 
   function deleteBook(id) {
-    if (!confirm("මෙම පොත ඉවත් කරන්නද?")) return;
+    if (!confirm("Delete this book?")) return;
     state.books = state.books.filter(b => b.id !== id);
-    saveState();
-    renderAll();
+    saveState(); renderAll();
   }
 
-  /* --- MARKETING ORDER UPLOAD --- */
   function calcLiveCommission() {
-    const bookId = document.getElementById("mktBookSelect").value;
+    const book = state.books.find(b => b.id === document.getElementById("mktBookSelect").value);
     const qty = Math.max(1, parseInt(document.getElementById("mktQtyInput").value || "1", 10));
-    const book = state.books.find(b => b.id === bookId);
-    const prev = document.getElementById("liveCommPreview");
-    if (!book) { prev.textContent = "LKR 0 / Comm: LKR 0"; return; }
-    const total = book.price * qty;
-    const comm = (total * book.commPct) / 100;
-    prev.textContent = `LKR ${total.toLocaleString()} / Comm (${book.commPct}%): LKR ${comm.toFixed(2)}`;
+    const comm = book ? (book.price * qty * book.commPct) / 100 : 0;
+    document.getElementById("liveCommKPI").textContent = `LKR ${comm.toFixed(2)}`;
   }
 
   function addMarketingOrder() {
     const officer = document.getElementById("mktOfficerInput").value.trim();
     const customer = document.getElementById("mktCustNameInput").value.trim() || "Customer";
-    const bookId = document.getElementById("mktBookSelect").value;
+    const address = document.getElementById("mktCustAddressInput").value.trim() || "No Address";
+    const book = state.books.find(b => b.id === document.getElementById("mktBookSelect").value);
     const qty = Math.max(1, parseInt(document.getElementById("mktQtyInput").value || "1", 10));
     const slipRef = document.getElementById("mktSlipInput").value.trim() || "-";
     const fileInp = document.getElementById("mktReceiptPhoto");
 
-    if (!officer) return alert("Marketing Member නම තෝරන්න හෝ type කරන්න.");
-    const book = state.books.find(b => b.id === bookId);
-    if (!book) return alert("කරුණාකර Book එකක් තෝරන්න.");
+    if (!officer) return alert("ඉහළින් ඔයාගේ නම තෝරන්න.");
+    if (!book) return alert("Book එකක් තෝරන්න.");
 
     const saleTotal = book.price * qty;
     const commission = (saleTotal * book.commPct) / 100;
 
     readPhoto(fileInp, photo => {
       state.receipts.unshift({
-        id: "R-" + Date.now(),
-        date: todayISO(),
-        officer,
-        customer,
-        bookName: book.name,
-        qty,
-        commPct: book.commPct,
-        saleTotal,
-        commission,
-        slipRef,
-        photo,
-        status: "Pending"
+        id: "ORD-" + Date.now(), date: todayISO(), officer, customer, address,
+        bookName: book.name, qty, commPct: book.commPct, saleTotal, commission, slipRef, photo, status: "Pending"
       });
       document.getElementById("mktCustNameInput").value = "";
+      document.getElementById("mktCustAddressInput").value = "";
       document.getElementById("mktSlipInput").value = "";
       document.getElementById("mktQtyInput").value = "1";
       fileInp.value = "";
-      saveState();
-      renderAll();
-      alert("Order & Payment Receipt සාර්ථකව Upload කළා!");
+      saveState(); renderAll();
+      alert("Order & Receipt uploaded! Owner accept කළ පසු commission එක Total Earned එකට එකතු වේ.");
     });
   }
 
   function setReceiptStatus(id, status) {
     const r = state.receipts.find(x => x.id === id);
-    if (!r) return;
-    r.status = status;
-    saveState();
-    renderAll();
+    if (r) { r.status = status; saveState(); renderAll(); }
   }
 
-  /* --- FINANCE NAYA --- */
-  function addNaya() {
-    const type = document.getElementById("nayaTypeInput").value;
-    const party = document.getElementById("nayaPartyInput").value.trim() || "Party";
-    const amount = Math.max(1, parseFloat(document.getElementById("nayaAmtInput").value || "0"));
-    const due = document.getElementById("nayaDueInput").value || todayISO();
-    state.nayas.unshift({ id: "N-" + Date.now(), type, party, amount, due, status: "Unpaid" });
-    document.getElementById("nayaPartyInput").value = "";
-    saveState();
-    renderAll();
-  }
+  // Export CSV specifically for Print Shop (NO consultant names, NO commissions!)
+  function exportOrdersForPrintShop() {
+    const dateFilter = document.getElementById("dispatchDateFilter").value;
+    const list = state.receipts.filter(r => (!dateFilter || r.date === dateFilter) && r.status !== "Rejected");
+    if (!list.length) return alert("Download කිරීමට orders නැත.");
 
-  function markNayaPaid(id) {
-    const n = state.nayas.find(x => x.id === id);
-    if (n) { n.status = "Paid"; saveState(); renderAll(); }
-  }
+    const rows = [["Date", "Customer Name & Phone", "Delivery Address", "Book Title", "Quantity"]];
+    list.forEach(r => {
+      rows.push([
+        r.date,
+        `"${r.customer.replace(/"/g, '""')}"`,
+        `"${r.address.replace(/[\r\n]+/g, ' ').replace(/"/g, '""')}"`,
+        `"${r.bookName.replace(/"/g, '""')}"`,
+        r.qty
+      ]);
+    });
 
-  function notifyCustomerApp(party, amount, due) {
-    const box = document.getElementById("customerAlertBox");
-    document.getElementById("customerAlertText").textContent = `Reminder: ${party} — Pending LKR ${amount.toLocaleString()} (Due: ${due}).`;
-    box.style.display = "block";
-    alert("Notification sent to Customer App banner!");
-  }
-
-  /* --- SETTINGS & RESET --- */
-  function saveConfig() {
-    state.config.maxWasteLimit = Math.max(0, parseInt(document.getElementById("cfgWasteLimit").value || "5", 10));
-    saveState();
-    renderAll();
+    const csv = rows.map(e => e.join(",")).join("\n");
+    const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+    const url = URL.createObjectURL(blob);
+    const a = document.createElement("a");
+    a.href = url;
+    a.download = `PrintShop_Orders_${dateFilter || "All"}.csv`;
+    a.click();
+    URL.revokeObjectURL(url);
   }
 
   function triggerAppReset() {
-    const pin = prompt("Owner Reset Password ඇතුළත් කරන්න:");
-    if (pin !== OWNER_RESET_PIN) return alert("Password වැරදියි!");
-    if (!confirm("Are you sure? සියලුම data ස්ථිරවම මැකී යනු ඇත.")) return;
+    if (prompt("Enter Owner PIN:") !== OWNER_RESET_PIN) return alert("Wrong PIN!");
+    if (!confirm("Reset all data?")) return;
     localStorage.removeItem(STORAGE_KEY);
     state = structuredClone(defaultState);
     renderAll();
-    alert("App data reset completed.");
   }
 
-  /* --- RENDERING --- */
-  function renderMarketingTeam() {
-    const q = (document.getElementById("mtSearchInput").value || "").toLowerCase();
-    const filtered = state.marketingTeam.filter(m =>
-      m.name.toLowerCase().includes(q) || (m.phone || "").includes(q) || (m.code || "").toLowerCase().includes(q)
-    );
-    document.getElementById("teamTotalBadge").textContent = `${state.marketingTeam.length} Members`;
-    document.getElementById("mktTeamCountKPI").textContent = state.marketingTeam.length;
+  function renderConsultantView() {
+    const officer = document.getElementById("mktOfficerInput").value.trim();
+    document.getElementById("activeConsultantName").textContent = officer || "None Selected";
 
-    document.getElementById("mktTeamDatalist").innerHTML = state.marketingTeam
-      .map(m => `<option value="${m.name}">${m.code}${m.phone ? " • " + m.phone : ""}</option>`).join("");
+    const myOrders = officer
+      ? state.receipts.filter(r => r.officer.toLowerCase() === officer.toLowerCase())
+      : [];
 
-    document.getElementById("mtTableBody").innerHTML = filtered.map((m, i) => `
-      <tr>
-        <td>${i + 1}</td>
-        <td><strong>${m.name}</strong></td>
-        <td>${m.phone || "-"}</td>
-        <td><span class="pill">${m.code}</span></td>
-        <td><button class="bad sm" onclick="removeMarketingMember('${m.id}')">Remove</button></td>
-      </tr>
-    `).join("") || `<tr><td colspan="5" style="color:var(--muted);">No members found.</td></tr>`;
-  }
+    const pendingComm = myOrders.filter(r => r.status === "Pending").reduce((s, r) => s + r.commission, 0);
+    const approvedComm = myOrders.filter(r => r.status === "Approved").reduce((s, r) => s + r.commission, 0);
 
-  function renderBooks() {
-    document.getElementById("booksTableBody").innerHTML = state.books.map(b => `
-      <tr>
-        <td><strong>${b.name}</strong></td>
-        <td>LKR ${b.price.toLocaleString()}</td>
-        <td><span class="pill warn">${b.commPct}%</span></td>
-        <td style="color:var(--ok);">LKR ${((b.price * b.commPct) / 100).toFixed(2)}</td>
-        <td><button class="bad sm" onclick="deleteBook('${b.id}')">Delete</button></td>
-      </tr>
-    `).join("");
+    document.getElementById("mktPendingSum").textContent = `LKR ${pendingComm.toFixed(2)}`;
+    document.getElementById("mktApprovedSum").textContent = `LKR ${approvedComm.toFixed(2)}`;
 
-    const sel = document.getElementById("mktBookSelect");
-    const prevVal = sel.value;
-    sel.innerHTML = state.books.map(b =>
-      `<option value="${b.id}">${b.name} — LKR ${b.price.toLocaleString()} (${b.commPct}% Comm)</option>`
-    ).join("");
-    if (prevVal && state.books.some(b => b.id === prevVal)) sel.value = prevVal;
+    document.getElementById("mktTableBody").innerHTML = myOrders.map(r => {
+      const cls = r.status === "Approved" ? "ok" : r.status === "Rejected" ? "bad" : "warn";
+      return `
+        <tr>
+          <td>${r.date}</td>
+          <td><strong>${r.customer}</strong><br><span style="font-size:11px; color:var(--muted);">${r.address}</span></td>
+          <td>${r.bookName} (x${r.qty})</td>
+          <td>LKR ${r.saleTotal.toLocaleString()}</td>
+          <td style="color:var(--ok);">LKR ${r.commission.toFixed(2)}</td>
+          <td>${r.photo ? `<img src="${r.photo}" class="thumb" onclick="previewImg('${r.photo}')" />` : "-"}</td>
+          <td><span class="pill ${cls}">${r.status}</span></td>
+        </tr>`;
+    }).join("") || `<tr><td colspan="7" style="color:var(--muted);">${officer ? "No orders yet." : "ඉහළින් ඔයාගේ නම තෝරන්න."}</td></tr>`;
+
     calcLiveCommission();
   }
 
-  function renderMarketingStats() {
-    const officer = (document.getElementById("mktOfficerInput").value || "").trim().toLowerCase();
-    const list = officer ? state.receipts.filter(r => r.officer.toLowerCase().includes(officer)) : state.receipts;
-
-    const approvedSum = list.filter(r => r.status === "Approved").reduce((s, r) => s + r.commission, 0);
-    const pendingCnt = list.filter(r => r.status === "Pending").length;
-
-    document.getElementById("mktApprovedSum").textContent = `LKR ${approvedSum.toFixed(2)}`;
-    document.getElementById("mktPendingNum").textContent = pendingCnt;
-
-    document.getElementById("mktTableBody").innerHTML = list.map(r => {
-      const cls = r.status === "Approved" ? "ok" : r.status === "Rejected" ? "bad" : "warn";
-      const thumb = r.photo ? `<img src="${r.photo}" class="thumb" onclick="previewImg('${r.photo}')" />` : `<span style="color:var(--muted); font-size:11px;">No photo</span>`;
-      return `
-        <tr>
-          <td>${r.date}</td>
-          <td>${r.officer}</td>
-          <td>${r.customer}<br><span style="font-size:11px; color:var(--muted);">Ref: ${r.slipRef}</span></td>
-          <td>${r.bookName} (x${r.qty})</td>
-          <td>LKR ${r.saleTotal.toLocaleString()}</td>
-          <td style="color:var(--ok);">LKR ${r.commission.toFixed(2)} <span style="font-size:10px;">(${r.commPct}%)</span></td>
-          <td>${thumb}</td>
-          <td><span class="pill ${cls}">${r.status}</span></td>
-        </tr>`;
-    }).join("") || `<tr><td colspan="8" style="color:var(--muted);">No orders uploaded yet.</td></tr>`;
-  }
-
-  function renderApprovals() {
-    document.getElementById("approvalTableBody").innerHTML = state.receipts.map(r => {
-      const thumb = r.photo ? `<img src="${r.photo}" class="thumb" onclick="previewImg('${r.photo}')" />` : "-";
-      const actions = r.status === "Pending"
-        ? `<div style="display:flex; gap:5px;">
-             <button class="ok sm" onclick="setReceiptStatus('${r.id}','Approved')">Accept</button>
-             <button class="bad sm" onclick="setReceiptStatus('${r.id}','Rejected')">Reject</button>
-           </div>`
-        : `<span class="pill ${r.status === 'Approved' ? 'ok' : 'bad'}">${r.status}</span>`;
-      return `
-        <tr>
-          <td>${r.date}</td>
-          <td><strong>${r.officer}</strong></td>
-          <td>${r.customer}<br><span style="font-size:11px; color:var(--muted);">Ref: ${r.slipRef}</span></td>
-          <td>${r.bookName} (x${r.qty})</td>
-          <td>LKR ${r.saleTotal.toLocaleString()}</td>
-          <td>LKR ${r.commission.toFixed(2)} (${r.commPct}%)</td>
-          <td>${thumb}</td>
-          <td>${actions}</td>
-        </tr>`;
-    }).join("") || `<tr><td colspan="8" style="color:var(--muted);">No receipts waiting for approval.</td></tr>`;
-  }
-
-  function renderPaperChart() {
-    const period = document.getElementById("chartPeriodSelect").value;
-    const target = period === "daily" ? todayISO() : monthISO();
-    const map = {};
-    state.orders.forEach(o => {
-      if ((period === "daily" && o.date === target) || (period === "monthly" && o.date.startsWith(target))) {
-        map[o.paperType] = (map[o.paperType] || 0) + o.sheets;
-      }
-    });
-    const entries = Object.entries(map);
-    const max = Math.max(1, ...entries.map(e => e[1]));
-    document.getElementById("paperChartBox").innerHTML = entries.length
-      ? entries.map(([k, v]) => `
-          <div class="bar-row">
-            <div class="bar-top"><span>${k}</span><strong>${v} sheets</strong></div>
-            <div class="bar-bg"><div class="bar-fill" style="width:${(v/max)*100}%"></div></div>
-          </div>`).join("")
-      : `<div style="font-size:12px; color:var(--muted);">No print orders for this period yet.</div>`;
-  }
-
   function renderAll() {
-    document.getElementById("cfgWasteLimit").value = state.config.maxWasteLimit;
-    document.getElementById("activePrintItemLabel").textContent = state.activePrintingItem;
+    document.getElementById("teamTotalBadge").textContent = `${state.marketingTeam.length} Consultants`;
+    document.getElementById("mktTeamDatalist").innerHTML = state.marketingTeam.map(m => `<option value="${m.name}">${m.code}</option>`).join("");
+    document.getElementById("mtTableBody").innerHTML = state.marketingTeam.map((m, i) => `
+      <tr><td>${i + 1}</td><td><strong>${m.name}</strong></td><td>${m.phone || "-"}</td><td>${m.code}</td><td><button class="bad sm" onclick="removeMarketingMember('${m.id}')">Remove</button></td></tr>
+    `).join("");
 
-    // Customer Orders
-    document.getElementById("customerOrdersBody").innerHTML = state.orders.map(o => `
+    document.getElementById("booksTableBody").innerHTML = state.books.map(b => `
+      <tr><td><strong>${b.name}</strong></td><td>LKR ${b.price}</td><td>${b.commPct}%</td><td>LKR ${((b.price * b.commPct)/100).toFixed(2)}</td><td><button class="bad sm" onclick="deleteBook('${b.id}')">Delete</button></td></tr>
+    `).join("");
+
+    const sel = document.getElementById("mktBookSelect");
+    const pv = sel.value;
+    sel.innerHTML = state.books.map(b => `<option value="${b.id}">${b.name} — LKR ${b.price} (${b.commPct}%)</option>`).join("");
+    if (pv && state.books.some(b => b.id === pv)) sel.value = pv;
+
+    document.getElementById("approvalTableBody").innerHTML = state.receipts.map(r => `
       <tr>
-        <td>${o.id}</td><td>${o.customer}</td><td>${o.rep}</td><td>${o.paperType}</td>
-        <td>${o.sheets}</td><td>${o.printDate}</td><td>LKR ${o.total.toLocaleString()}</td>
-        <td><span class="pill">${o.payMethod}</span></td>
-      </tr>`).join("") || `<tr><td colspan="8" style="color:var(--muted);">No customer orders yet.</td></tr>`;
-
-    // Inventory
-    document.getElementById("invCodesList").innerHTML = state.inventory.map(i => `<option value="${i.code}">${i.name} (${i.qty})</option>`).join("");
-    document.getElementById("inventoryTableBody").innerHTML = state.inventory.map(i => `
-      <tr><td><strong>${i.code}</strong></td><td>${i.category}</td><td>${i.name}</td><td>${i.qty}</td><td>LKR ${i.cost}</td></tr>
-    `).join("");
-
-    // Wastage & Treat
-    const todayWaste = state.wastage.filter(w => w.date === todayISO()).reduce((s, w) => s + w.qty, 0);
-    document.getElementById("treatBanner").innerHTML = todayWaste <= state.config.maxWasteLimit
-      ? `<span style="color:var(--ok);">🎉 Great Job! Today's wastage: <strong>${todayWaste}</strong> (Limit: ${state.config.maxWasteLimit}) — Biscuit / Ice Palam Treat unlocked!</span>`
-      : `<span style="color:var(--bad);">⚠️ Today's wastage: <strong>${todayWaste}</strong> (Exceeded limit: ${state.config.maxWasteLimit})</span>`;
-    document.getElementById("wastageTableBody").innerHTML = state.wastage.map(w => `
-      <tr><td>${w.photo ? `<img src="${w.photo}" class="thumb" onclick="previewImg('${w.photo}')" />` : "-"}</td><td>${w.reason}</td><td>${w.qty}</td><td>${w.date}</td></tr>
-    `).join("");
-
-    // Other Expenses
-    document.getElementById("otherExpTableBody").innerHTML = state.otherExpenses.map(e => `
-      <tr><td>${e.photo ? `<img src="${e.photo}" class="thumb" onclick="previewImg('${e.photo}')" />` : "-"}</td><td>${e.title}</td><td>LKR ${e.amount.toLocaleString()}</td><td>${e.date}</td></tr>
-    `).join("");
-
-    // Finance Naya
-    const sirTotal = state.nayas.filter(n => n.type === "SIR_OWES_US" && n.status === "Unpaid").reduce((s, n) => s + n.amount, 0);
-    const supTotal = state.nayas.filter(n => n.type === "WE_OWE_SUPPLIER" && n.status === "Unpaid").reduce((s, n) => s + n.amount, 0);
-    document.getElementById("sirNayaTotal").textContent = `LKR ${sirTotal.toLocaleString()}`;
-    document.getElementById("supNayaTotal").textContent = `LKR ${supTotal.toLocaleString()}`;
-    document.getElementById("nayaTableBody").innerHTML = state.nayas.map(n => `
-      <tr>
-        <td>${n.type === "SIR_OWES_US" ? "Sir -> Us" : "Us -> Supplier"}</td>
-        <td>${n.party}</td><td>LKR ${n.amount.toLocaleString()}</td><td>${n.due}</td>
-        <td><span class="pill ${n.status === 'Paid' ? 'ok' : 'warn'}">${n.status}</span></td>
+        <td>${r.date}</td>
+        <td><strong>${r.officer}</strong></td>
+        <td>${r.customer}<br><span style="font-size:11px; color:var(--muted);">${r.address}</span></td>
+        <td>${r.bookName} (x${r.qty})</td>
+        <td>LKR ${r.commission.toFixed(2)}</td>
+        <td>${r.photo ? `<img src="${r.photo}" class="thumb" onclick="previewImg('${r.photo}')" />` : "-"}</td>
         <td>
-          ${n.status === "Unpaid" ? `<button class="ok sm" onclick="markNayaPaid('${n.id}')">Paid</button>` : ""}
-          ${n.type === "SIR_OWES_US" && n.status === "Unpaid" ? `<button class="sec sm" onclick="notifyCustomerApp('${n.party}', ${n.amount}, '${n.due}')">Notify</button>` : ""}
+          ${r.status === "Pending"
+            ? `<button class="ok sm" onclick="setReceiptStatus('${r.id}','Approved')">Accept</button> <button class="bad sm" onclick="setReceiptStatus('${r.id}','Rejected')">Reject</button>`
+            : `<span class="pill ${r.status === 'Approved' ? 'ok' : 'bad'}">${r.status}</span>`}
         </td>
-      </tr>`).join("");
+      </tr>`).join("") || `<tr><td colspan="7" style="color:var(--muted);">No orders submitted yet.</td></tr>`;
 
-    renderMarketingTeam();
-    renderBooks();
-    renderMarketingStats();
-    renderApprovals();
-    renderPaperChart();
+    document.getElementById("dispatchCountBadge").textContent = `${state.receipts.filter(r => r.status !== "Rejected").length} Orders Ready`;
+    renderConsultantView();
   }
 
-  populateAvailableDates();
   renderAll();
 </script>
 </body>
