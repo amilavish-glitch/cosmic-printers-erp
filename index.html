@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Cosmic Printers ERP | Customer & Department Portal</title>
+  <title>Cosmic Printers ERP | Smart GUI & Operations</title>
   <style>
     :root {
       --bg: #070d19;
@@ -65,14 +65,14 @@
     h2 {
       margin: 0 0 12px; font-size: 16px; color: var(--accent);
       border-bottom: 1px solid var(--border); padding-bottom: 8px;
-      display: flex; justify-content: space-between; align-items: center;
+      display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 8px;
     }
     .g2 { display: grid; grid-template-columns: repeat(2, 1fr); gap: 12px; }
     .g3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
     .g4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
     @media (max-width: 780px) { .g2, .g3, .g4 { grid-template-columns: 1fr; } }
     label { display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; }
-    input, select {
+    input, select, textarea {
       width: 100%; padding: 9px 11px; border-radius: 8px;
       border: 1px solid var(--border); background: var(--card2); color: var(--text); font-size: 13px;
     }
@@ -84,13 +84,17 @@
     button.ok { background: var(--ok); color: #000; }
     button.bad { background: var(--bad); color: #fff; }
     button.sm { padding: 5px 9px; font-size: 12px; }
+    .table-wrap { overflow-x: auto; }
     table { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 13px; }
-    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: top; }
+    th, td { border-bottom: 1px solid var(--border); padding: 8px; text-align: left; vertical-align: middle; }
     th { background: var(--card2); color: var(--accent); }
     .pill {
       display: inline-block; padding: 3px 8px; border-radius: 12px;
       font-size: 11px; font-weight: 700; background: #09101f; border: 1px solid var(--border);
     }
+    .pill.ok { color: var(--ok); border-color: var(--ok); }
+    .pill.bad { color: var(--bad); border-color: var(--bad); }
+    .pill.warn { color: var(--accent); border-color: var(--accent); }
     .box { background: var(--card2); border: 1px solid var(--border); border-radius: 10px; padding: 12px; }
     .kpi { font-size: 18px; font-weight: 800; color: var(--accent); margin-top: 4px; }
     .bar-row { margin-bottom: 9px; }
@@ -102,50 +106,30 @@
       border: 1px solid var(--info); color: #f0f9ff;
       padding: 12px 16px; border-radius: 12px; margin-bottom: 14px;
     }
-    .thumb { width: 56px; height: 56px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); }
+    .thumb { width: 52px; height: 52px; object-fit: cover; border-radius: 8px; border: 1px solid var(--border); cursor: pointer; }
+    .ai-photo-card {
+      background: var(--card2); border: 1px solid var(--border);
+      border-radius: 10px; padding: 10px; display: flex; flex-direction: column; gap: 6px;
+    }
     .qr-card {
       display: inline-flex; flex-direction: column; align-items: center; gap: 4px;
       background: #fff; color: #000; padding: 10px; border-radius: 10px; margin-top: 10px;
     }
-    #lockScreen {
-      position: fixed; inset: 0; background: rgba(4, 9, 20, 0.96);
-      z-index: 999; display: none; align-items: center; justify-content: center; padding: 16px;
+    .scroll-table { max-height: 290px; overflow-y: auto; border: 1px solid var(--border); border-radius: 10px; margin-top: 10px; }
+    .scroll-table table { margin-top: 0; }
+    .modal-bg {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
+      z-index: 200; align-items: center; justify-content: center; padding: 20px;
     }
-    .lock-box {
-      max-width: 400px; width: 100%; background: var(--card); border: 1px solid var(--border);
-      border-radius: 14px; padding: 20px; text-align: center;
+    .modal-bg.open { display: flex; }
+    .modal-box {
+      background: var(--card); border: 1px solid var(--border); border-radius: 12px;
+      padding: 16px; max-width: 90vw; max-height: 90vh; text-align: center;
     }
-    body.customer-only-mode .tabs,
-    body.customer-only-mode #staffHeaderTools {
-      display: none !important;
-    }
+    .modal-box img { max-width: 100%; max-height: 70vh; border-radius: 8px; }
   </style>
 </head>
 <body>
-
-<div id="lockScreen">
-  <div class="lock-box">
-    <h2 style="justify-content:center; border:none; margin-bottom:6px;">🔐 Department Access Lock</h2>
-    <p id="lockDeptLabel" style="font-size:13px; color:var(--muted); margin-top:0;"></p>
-    <p id="lockAttemptsInfo" style="font-size:12px; color:var(--accent); margin:4px 0 10px;"></p>
-
-    <div id="pinEntryArea">
-      <input type="password" id="deptPinInput" placeholder="Enter Password / PIN" style="text-align:center; font-size:16px; letter-spacing:3px;" />
-      <div style="display:flex; gap:8px; margin-top:12px; justify-content:center;">
-        <button id="unlockBtn" onclick="verifyDeptPin()">🔓 Unlock</button>
-        <button class="sec" onclick="fallbackToCustomer()">🛍️ Customer App</button>
-      </div>
-    </div>
-
-    <div id="lockedOutArea" style="display:none; background:#2a0d12; border:1px solid var(--bad); border-radius:10px; padding:12px; margin-top:8px;">
-      <strong style="color:#fca5a5;">⛔ Locked for 24 Hours (3 Wrong Attempts)</strong>
-      <p id="lockCountdownText" style="font-size:12px; color:#fecaca; margin:6px 0 10px;"></p>
-      <button class="sec sm" onclick="fallbackToCustomer()">🛍️ Go to Customer App</button>
-    </div>
-
-    <p id="lockErrorMsg" style="color:#fca5a5; font-size:12px; margin-bottom:0; margin-top:10px;"></p>
-  </div>
-</div>
 
 <header>
   <div class="brand-wrap">
@@ -162,34 +146,30 @@
       <circle cx="42" cy="24" r="3" fill="#10b981"/>
     </svg>
     <div class="brand-title">
-      COSMIC PRINTERS
-      <span class="brand-sub" id="deptSub">Customer Order Portal</span>
+      COSMIC PRINTERS ERP
+      <span class="brand-sub" id="deptSub">Customer App • QR Inventory • Marketing Team • Finance Naya • Owner HQ</span>
     </div>
   </div>
-  <div id="staffHeaderTools" style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
-    <button class="sec sm" onclick="lockCurrentSession()">🔒 Lock</button>
-    <span class="pill" id="cloudBadge">Cloud: Ready</span>
-    <button class="sec sm" onclick="exportJSON()">⬇️ JSON Export</button>
-    <label class="sec sm" style="margin:0; cursor:pointer; display:inline-flex; align-items:center;">
-      ⬆️ JSON Import
-      <input type="file" accept=".json" style="display:none;" onchange="importJSON(event)" />
-    </label>
+  <div style="display:flex; gap:8px; flex-wrap:wrap; align-items:center;">
+    <span class="pill ok">🔒 Export Disabled (Protected)</span>
+    <span class="pill" id="cloudBadge">Cloud: Local Secure</span>
   </div>
 </header>
 
 <div class="tabs" id="tabsBar">
-  <button class="tab active" data-tab="customer-app" onclick="handleTabClick('customer-app', this)">🛍️ Customer App</button>
-  <button class="tab" data-tab="inventory-prod" onclick="handleTabClick('inventory-prod', this)">📦 QR Inventory & Production</button>
-  <button class="tab" data-tab="marketing-tab" onclick="handleTabClick('marketing-tab', this)">📣 Marketing</button>
-  <button class="tab" data-tab="finance-tab" onclick="handleTabClick('finance-tab', this)">💳 Finance & Credit</button>
-  <button class="tab" data-tab="owner-tab" onclick="handleTabClick('owner-tab', this)">👑 Owner HQ</button>
+  <button class="tab active" data-tab="customer-app" onclick="openTab('customer-app', this)">🛍️ Customer App</button>
+  <button class="tab" data-tab="inventory-prod" onclick="openTab('inventory-prod', this)">📦 QR Inventory & Production</button>
+  <button class="tab" data-tab="marketing-tab" onclick="openTab('marketing-tab', this)">📣 Marketing Team & Orders</button>
+  <button class="tab" data-tab="finance-tab" onclick="openTab('finance-tab', this)">💳 Finance & Naya</button>
+  <button class="tab" data-tab="owner-tab" onclick="openTab('owner-tab', this)">👑 Owner HQ</button>
 </div>
 
 <div class="wrap">
 
+  <!-- Notification Banner -->
   <div id="customerAlertBox" class="notif-banner">
     <div style="display:flex; justify-content:space-between; align-items:center; gap:10px;">
-      <div><strong>🔔 Notification:</strong> <span id="customerAlertText"></span></div>
+      <div><strong>🔔 Customer App Notification:</strong> <span id="customerAlertText"></span></div>
       <button class="sec sm" onclick="document.getElementById('customerAlertBox').style.display='none'">Dismiss</button>
     </div>
   </div>
@@ -199,8 +179,14 @@
     <div class="card">
       <h2>🛍️ Customer Order (අපිට Print කරන්න පුළුවන් දවස් පමණි)</h2>
       <div class="g3">
-        <div><label>Customer Name</label><input id="custNameInput" placeholder="උදා: Kasun" /></div>
-        <div><label>Marketing Rep (Optional)</label><input id="custRepInput" placeholder="උදා: Nimal" /></div>
+        <div>
+          <label>Customer Name</label>
+          <input id="custNameInput" placeholder="උදා: Kasun" />
+        </div>
+        <div>
+          <label>Marketing Rep (Optional)</label>
+          <input id="custRepInput" list="mktTeamDatalist" placeholder="Search rep name..." />
+        </div>
         <div>
           <label>Payment Method (BD / COD පමණි)</label>
           <select id="custPayInput">
@@ -209,6 +195,7 @@
           </select>
         </div>
       </div>
+
       <div class="g4" style="margin-top:12px;">
         <div>
           <label>Paper Type</label>
@@ -220,15 +207,70 @@
             <option value="A3 B&W">A3 B&W</option>
           </select>
         </div>
-        <div><label>Sheets Count</label><input type="number" id="custSheetsInput" value="100" min="1" /></div>
-        <div><label>Rate per Sheet (LKR)</label><input type="number" id="custRateInput" value="10" min="0" step="0.5" /></div>
-        <div><label>Available Print Date</label><select id="custAvailableDateSelect"></select></div>
+        <div>
+          <label>Sheets Count</label>
+          <input type="number" id="custSheetsInput" value="100" min="1" />
+        </div>
+        <div>
+          <label>Rate per Sheet (LKR)</label>
+          <input type="number" id="custRateInput" value="10" min="0" step="0.5" />
+        </div>
+        <div>
+          <label>Available Print Date</label>
+          <select id="custAvailableDateSelect"></select>
+        </div>
       </div>
-      <button style="margin-top:12px;" onclick="addCustomerOrder()">➕ Submit Customer Order</button>
-      <table>
-        <thead><tr><th>Order ID</th><th>Customer</th><th>Paper</th><th>Sheets</th><th>Print Date</th><th>Total</th><th>Payment</th></tr></thead>
-        <tbody id="customerOrdersBody"></tbody>
-      </table>
+
+      <button style="margin-top:12px;" onclick="addCustomerOrder()">➕ Add Customer Order</button>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Order ID</th><th>Customer</th><th>Rep</th><th>Paper</th><th>Sheets</th><th>Print Date</th><th>Total</th><th>Payment</th></tr>
+          </thead>
+          <tbody id="customerOrdersBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>🎨 AI-Style Print & Studio Showcase (GUI Gallery)</h2>
+      <div class="g3">
+        <div class="ai-photo-card">
+          <svg viewBox="0 0 240 120" style="width:100%; border-radius:8px; background:#091120;">
+            <rect x="15" y="15" width="210" height="90" rx="10" fill="#172554"/>
+            <rect x="30" y="30" width="80" height="60" rx="6" fill="#f59e0b"/>
+            <rect x="122" y="34" width="88" height="12" rx="4" fill="#38bdf8"/>
+            <rect x="122" y="54" width="66" height="10" rx="4" fill="#a78bfa"/>
+            <rect x="122" y="72" width="76" height="10" rx="4" fill="#34d399"/>
+          </svg>
+          <strong style="font-size:13px;">High-Speed Tute & Cover Studio</strong>
+          <span style="font-size:11px; color:var(--muted);">AI-styled visual layout for print & binding</span>
+        </div>
+        <div class="ai-photo-card">
+          <svg viewBox="0 0 240 120" style="width:100%; border-radius:8px; background:#091120;">
+            <rect x="15" y="15" width="210" height="90" rx="10" fill="#1e1b4b"/>
+            <circle cx="70" cy="60" r="26" fill="#8b5cf6"/>
+            <path d="M58 60 L67 69 L83 52" stroke="#fff" stroke-width="4" fill="none"/>
+            <rect x="112" y="36" width="96" height="12" rx="4" fill="#f59e0b"/>
+            <rect x="112" y="56" width="80" height="10" rx="4" fill="#94a3b8"/>
+          </svg>
+          <strong style="font-size:13px;">Smart QR Stock & Wastage Check</strong>
+          <span style="font-size:11px; color:var(--muted);">Scan items & reward low wastage with treats</span>
+        </div>
+        <div class="ai-photo-card">
+          <svg viewBox="0 0 240 120" style="width:100%; border-radius:8px; background:#091120;">
+            <rect x="15" y="15" width="210" height="90" rx="10" fill="#064e3b"/>
+            <rect x="32" y="68" width="24" height="22" rx="3" fill="#34d399"/>
+            <rect x="66" y="52" width="24" height="38" rx="3" fill="#38bdf8"/>
+            <rect x="100" y="36" width="24" height="54" rx="3" fill="#f59e0b"/>
+            <rect x="138" y="40" width="70" height="12" rx="4" fill="#ecfdf5"/>
+            <rect x="138" y="60" width="54" height="10" rx="4" fill="#a7f3d0"/>
+          </svg>
+          <strong style="font-size:13px;">Book Commissions & Marketing Hub</strong>
+          <span style="font-size:11px; color:var(--muted);">Auto-calculate commissions & verify slips</span>
+        </div>
+      </div>
     </div>
   </div>
 
@@ -238,7 +280,10 @@
       <div class="card">
         <h2>📥 Add Stock by Category (QR / Barcode)</h2>
         <div class="g2">
-          <div><label>QR / Barcode Value</label><input id="invCodeInput" placeholder="QR-P230-01" /></div>
+          <div>
+            <label>QR / Barcode Value</label>
+            <input id="invCodeInput" placeholder="උදා: QR-P230-01" />
+          </div>
           <div>
             <label>Item Category</label>
             <select id="invCategoryInput">
@@ -249,12 +294,15 @@
               <option value="Binding / Other">Binding / Other</option>
             </select>
           </div>
-          <div><label>Item Name</label><input id="invNameInput" placeholder="Photo Glossy 230gsm" /></div>
+          <div>
+            <label>Item Name</label>
+            <input id="invNameInput" placeholder="උදා: Photo Glossy 230gsm" />
+          </div>
           <div>
             <label>Qty & Unit Cost (LKR)</label>
             <div style="display:flex; gap:6px;">
-              <input type="number" id="invQtyInput" value="200" min="1" />
-              <input type="number" id="invCostInput" value="40" min="0" step="0.5" />
+              <input type="number" id="invQtyInput" value="200" min="1" placeholder="Qty" />
+              <input type="number" id="invCostInput" value="40" min="0" step="0.5" placeholder="Cost" />
             </div>
           </div>
         </div>
@@ -273,7 +321,10 @@
             <input id="scanCodeInput" placeholder="Scan or pick code..." list="invCodesList" />
             <datalist id="invCodesList"></datalist>
           </div>
-          <div><label>Qty Taken to Print</label><input type="number" id="scanQtyInput" value="25" min="1" /></div>
+          <div>
+            <label>Qty Taken to Print</label>
+            <input type="number" id="scanQtyInput" value="25" min="1" />
+          </div>
         </div>
         <button class="ok" style="margin-top:10px;" onclick="scanItemForPrint()">🔍 Scan & Start Printing</button>
         <div class="box" style="margin-top:10px; font-size:13px;">
@@ -283,16 +334,18 @@
     </div>
 
     <div class="card">
-      <h2>📦 Inventory Stock (by Category)</h2>
-      <table>
-        <thead><tr><th>QR / Barcode</th><th>Category</th><th>Item Name</th><th>Stock Qty</th><th>Unit Cost</th></tr></thead>
-        <tbody id="inventoryTableBody"></tbody>
-      </table>
+      <h2>📦 Inventory Stock</h2>
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>QR / Barcode</th><th>Category</th><th>Item Name</th><th>Stock Qty</th><th>Unit Cost</th></tr></thead>
+          <tbody id="inventoryTableBody"></tbody>
+        </table>
+      </div>
     </div>
 
     <div class="g2">
       <div class="card">
-        <h2>🗑️ Wastage Photo + Biscuit / Ice Palam Treat</h2>
+        <h2>🗑️ Wastage Photo + Treat Check</h2>
         <div class="g2">
           <div><label>Wastage Qty</label><input type="number" id="wasteQtyInput" value="2" min="0" /></div>
           <div><label>Reason</label><input id="wasteReasonInput" placeholder="Misprint / Jam" /></div>
@@ -300,173 +353,268 @@
         <div style="margin-top:10px;"><label>Wastage Photo</label><input type="file" id="wastePhotoFile" accept="image/*" /></div>
         <button style="margin-top:10px;" onclick="addWastageRecord()">➕ Add Wastage Record</button>
         <div id="treatBanner" class="box" style="margin-top:10px; font-size:13px;"></div>
-        <table><thead><tr><th>Photo</th><th>Reason</th><th>Qty</th><th>Date</th></tr></thead><tbody id="wastageTableBody"></tbody></table>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Photo</th><th>Reason</th><th>Qty</th><th>Date</th></tr></thead>
+            <tbody id="wastageTableBody"></tbody>
+          </table>
+        </div>
       </div>
 
       <div class="card">
-        <h2>🧾 Production Daily Other Expenses (with Photo)</h2>
+        <h2>🧾 Production Daily Other Expenses</h2>
         <div class="g2">
           <div><label>Expense Title</label><input id="otherExpTitleInput" placeholder="Tea / Small repair" /></div>
           <div><label>Amount (LKR)</label><input type="number" id="otherExpAmtInput" value="500" min="1" /></div>
         </div>
         <div style="margin-top:10px;"><label>Bill / Item Photo</label><input type="file" id="otherExpPhotoFile" accept="image/*" /></div>
         <button style="margin-top:10px;" onclick="addOtherExpense()">➕ Add Daily Expense</button>
-        <table><thead><tr><th>Photo</th><th>Expense</th><th>Amount</th><th>Date</th></tr></thead><tbody id="otherExpTableBody"></tbody></table>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Photo</th><th>Expense</th><th>Amount</th><th>Date</th></tr></thead>
+            <tbody id="otherExpTableBody"></tbody>
+          </table>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- 3. MARKETING TAB -->
+  <!-- 3. MARKETING TEAM & BOOK ORDER UPLOAD -->
   <div id="marketing-tab" class="panel">
     <div class="card">
-      <h2>📣 Marketing Receipt Submission & Monthly Earnings</h2>
-      <div class="g4">
-        <div><label>Officer Name</label><input id="mktOfficerInput" value="Nimal" onchange="renderAll()" /></div>
-        <div><label>Customer Name</label><input id="mktCustNameInput" placeholder="Kasun" /></div>
-        <div><label>Sale Amount (LKR)</label><input type="number" id="mktSaleInput" value="10000" min="1" /></div>
-        <div><label>Receipt / Slip Ref</label><input id="mktSlipInput" placeholder="Slip #001" /></div>
+      <h2>📣 Marketing Order Upload (Book අනුව Commission & Receipt Upload)</h2>
+      <p style="font-size:12px; color:var(--muted); margin-top:0;">
+        ඔයාගේ නම තෝරාගෙන, විකුණපු Book එක සහ Quantity එක දුන්නම <strong>Commission</strong> එක ඉබේම හැදෙනවා. <strong>Payment Receipt</strong> photo එක අනිවාර්යයෙන් upload කරන්න.
+      </p>
+
+      <div class="g3">
+        <div>
+          <label>Marketing Member Name (Search / Select)</label>
+          <input id="mktOfficerInput" list="mktTeamDatalist" placeholder="Type name to search..." oninput="renderMarketingStats(); calcLiveCommission();" />
+          <datalist id="mktTeamDatalist"></datalist>
+        </div>
+        <div>
+          <label>Customer Name & Phone</label>
+          <input id="mktCustNameInput" placeholder="උදා: Kasun - 0771234567" />
+        </div>
+        <div>
+          <label>Select Book (Price & Commission %)</label>
+          <select id="mktBookSelect" onchange="calcLiveCommission()"></select>
+        </div>
       </div>
-      <button style="margin-top:10px;" onclick="addMarketingReceipt()">➕ Add / Submit Receipt</button>
-      <div class="g2" style="margin-top:12px;">
-        <div class="box"><div style="font-size:12px; color:var(--muted);">Approved Monthly Earnings</div><div class="kpi" id="mktApprovedSum">LKR 0.00</div></div>
-        <div class="box"><div style="font-size:12px; color:var(--muted);">Pending Receipts</div><div class="kpi" id="mktPendingNum">0</div></div>
+
+      <div class="g4" style="margin-top:12px;">
+        <div>
+          <label>Book Quantity</label>
+          <input type="number" id="mktQtyInput" value="1" min="1" oninput="calcLiveCommission()" />
+        </div>
+        <div>
+          <label>Receipt / Bank Slip Ref #</label>
+          <input id="mktSlipInput" placeholder="Slip #001" />
+        </div>
+        <div>
+          <label>Payment Receipt Photo</label>
+          <input type="file" id="mktReceiptPhoto" accept="image/*" />
+        </div>
+        <div class="box" style="padding:8px 10px; display:flex; flex-direction:column; justify-content:center;">
+          <span style="font-size:11px; color:var(--muted);">Auto-Calc Total / Commission</span>
+          <strong id="liveCommPreview" style="font-size:13px; color:var(--ok);">LKR 0 / Comm: LKR 0</strong>
+        </div>
       </div>
-      <table><thead><tr><th>Date</th><th>Officer</th><th>Customer</th><th>Sale</th><th>Commission</th><th>Status</th></tr></thead><tbody id="mktTableBody"></tbody></table>
+
+      <button style="margin-top:12px;" onclick="addMarketingOrder()">📤 Upload Order & Payment Receipt</button>
+
+      <div class="g3" style="margin-top:14px;">
+        <div class="box">
+          <div style="font-size:12px; color:var(--muted);">Selected Member's Approved Commission</div>
+          <div class="kpi" id="mktApprovedSum">LKR 0.00</div>
+        </div>
+        <div class="box">
+          <div style="font-size:12px; color:var(--muted);">Selected Member's Pending Orders</div>
+          <div class="kpi" id="mktPendingNum" style="color:var(--info);">0</div>
+        </div>
+        <div class="box">
+          <div style="font-size:12px; color:var(--muted);">Total Marketing Team Members</div>
+          <div class="kpi" id="mktTeamCountKPI" style="color:var(--accent2);">0</div>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Member</th><th>Customer & Ref</th><th>Book (Qty)</th><th>Sale</th><th>Commission</th><th>Receipt</th><th>Status</th></tr>
+          </thead>
+          <tbody id="mktTableBody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
-  <!-- 4. FINANCE & CREDIT TAB -->
+  <!-- 4. FINANCE & NAYA -->
   <div id="finance-tab" class="panel">
     <div class="card">
-      <h2>💳 Finance & Credit Management</h2>
+      <h2>💳 Finance Naya Management & Customer Notification</h2>
       <div class="g4">
         <div>
-          <label>Credit Type</label>
+          <label>Naya Type</label>
           <select id="nayaTypeInput">
-            <option value="SIR_OWES_US">Customer Due (Receivable)</option>
-            <option value="WE_OWE_SUPPLIER">Supplier Due (Payable)</option>
+            <option value="SIR_OWES_US">Sir Apita Wena Naya</option>
+            <option value="WE_OWE_SUPPLIER">Api Badu Ganna Ayata Wena Naya</option>
           </select>
         </div>
         <div><label>Name</label><input id="nayaPartyInput" placeholder="Kasun / Paper Supplier" /></div>
         <div><label>Amount (LKR)</label><input type="number" id="nayaAmtInput" value="3500" min="1" /></div>
         <div><label>Due Date</label><input type="date" id="nayaDueInput" /></div>
       </div>
-      <button style="margin-top:10px;" onclick="addNaya()">➕ Add Credit Record</button>
+      <button style="margin-top:10px;" onclick="addNaya()">➕ Add Naya Record</button>
+
       <div class="g2" style="margin-top:12px;">
-        <div class="box"><div style="font-size:12px; color:var(--muted);">Customer Due (Receivable)</div><div class="kpi" id="sirNayaTotal">LKR 0.00</div></div>
-        <div class="box"><div style="font-size:12px; color:var(--muted);">Supplier Due (Payable)</div><div class="kpi" id="supNayaTotal" style="color:var(--bad);">LKR 0.00</div></div>
+        <div class="box"><div style="font-size:12px; color:var(--muted);">Sirla Apita Wena Naya</div><div class="kpi" id="sirNayaTotal">LKR 0.00</div></div>
+        <div class="box"><div style="font-size:12px; color:var(--muted);">Api Badu Ganna Ayata Wena Naya</div><div class="kpi" id="supNayaTotal" style="color:var(--bad);">LKR 0.00</div></div>
       </div>
-      <table><thead><tr><th>Type</th><th>Name</th><th>Amount</th><th>Due Date</th><th>Status</th><th>Actions</th></tr></thead><tbody id="nayaTableBody"></tbody></table>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Type</th><th>Name</th><th>Amount</th><th>Due Date</th><th>Status</th><th>Actions</th></tr></thead>
+          <tbody id="nayaTableBody"></tbody>
+        </table>
+      </div>
     </div>
   </div>
 
-  <!-- 5. OWNER HQ TAB -->
+  <!-- 5. OWNER HQ -->
   <div id="owner-tab" class="panel">
 
+    <!-- MARKETING TEAM MANAGEMENT (FOR HUNDREDS OF MEMBERS) -->
     <div class="card">
-      <h2>🔐 Change Department Passwords / PINs & Lock Status</h2>
-      <p style="font-size:12px; color:var(--muted); margin-top:0;">
-        අංශ වල passwords/PINs මෙතනින් වෙනස් කරන්න. 3 පාරක් වැරදි PIN ගහලා 24h lock වුණොත් පහළින් <strong>Unlock Now</strong> කරන්නත් පුළුවන්.
-      </p>
+      <h2>
+        <span>👥 Marketing Team Members (සිය ගණනක් වුණත් Add කරන්න)</span>
+        <span class="pill" id="teamTotalBadge">0 Members</span>
+      </h2>
       <div class="g4">
-        <div><label>Production PIN</label><input type="text" id="pinProdInput" /></div>
-        <div><label>Marketing PIN</label><input type="text" id="pinMktInput" /></div>
-        <div><label>Finance PIN</label><input type="text" id="pinFinInput" /></div>
-        <div><label>Owner HQ PIN</label><input type="text" id="pinOwnerInput" /></div>
-      </div>
-      <div style="display:flex; gap:8px; margin-top:10px; flex-wrap:wrap; align-items:center;">
-        <button class="ok" onclick="saveNewDeptPins()">💾 Save New Passwords</button>
-        <button class="sec sm" onclick="clearAllDepartmentLocks()">🔓 Unlock All 24h Locks Now</button>
-      </div>
-      <div id="lockStatusSummary" class="box" style="margin-top:10px; font-size:12px;"></div>
-    </div>
-
-    <div class="card">
-      <h2>👥 Add Staff Member</h2>
-      <div class="g4">
-        <div><label>Staff Name</label><input id="staffNameInput" placeholder="Saman" /></div>
-        <div>
-          <label>Department</label>
-          <select id="staffDeptInput">
-            <option value="Production">Production</option>
-            <option value="Marketing">Marketing</option>
-            <option value="Finance">Finance</option>
-          </select>
+        <div><label>Member Name</label><input id="mtNameInput" placeholder="උදා: Kasun Perera" /></div>
+        <div><label>Phone (Optional)</label><input id="mtPhoneInput" placeholder="0771234567" /></div>
+        <div><label>Code / ID (Optional)</label><input id="mtCodeInput" placeholder="MKT-001" /></div>
+        <div style="display:flex; align-items:flex-end;">
+          <button style="width:100%;" onclick="addMarketingMember()">➕ Add Member</button>
         </div>
-        <div><label>Base Salary (LKR)</label><input type="number" id="staffSalaryInput" value="35000" min="0" /></div>
-        <div style="display:flex; align-items:flex-end;"><button style="width:100%;" onclick="addStaffMember()">➕ Add Staff</button></div>
       </div>
-      <table><thead><tr><th>Name</th><th>Department</th><th>Base Salary</th></tr></thead><tbody id="staffTableBody"></tbody></table>
+
+      <!-- Bulk Add Option -->
+      <div style="margin-top:12px; padding-top:12px; border-top:1px dashed var(--border);">
+        <label>Bulk Add (ගොඩක් අය එකපාර add කරන්න — එක් එක් නම වෙනම පේළියක හෝ කොමාවකින් වෙන් කරලා paste කරන්න)</label>
+        <div style="display:flex; gap:8px; flex-wrap:wrap;">
+          <textarea id="mtBulkInput" rows="2" placeholder="Kamal, Nimal, Sunil&#10;Amara&#10;Nuwan" style="flex:1; min-width:220px;"></textarea>
+          <button class="ok" onclick="bulkAddMarketingMembers()">➕ Bulk Add Names</button>
+        </div>
+      </div>
+
+      <div style="margin-top:12px;">
+        <input id="mtSearchInput" placeholder="🔍 Search member by name, phone or code..." oninput="renderMarketingTeam()" />
+      </div>
+
+      <div class="scroll-table">
+        <table>
+          <thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Code</th><th>Action</th></tr></thead>
+          <tbody id="mtTableBody"></tbody>
+        </table>
+      </div>
     </div>
 
+    <!-- BOOKS & COMMISSION SETTINGS -->
     <div class="card">
-      <h2>✅ Marketing Receipts Approval</h2>
-      <table><thead><tr><th>Date</th><th>Officer</th><th>Customer & Ref</th><th>Sale</th><th>Commission</th><th>Action</th></tr></thead><tbody id="approvalTableBody"></tbody></table>
+      <h2>📚 Books & Commission % Settings (එක් එක් පොතට අදාළ Commission %)</h2>
+      <div class="g4">
+        <div><label>Book Title (පොතේ නම)</label><input id="bookNameInput" placeholder="උදා: Grade 11 Maths" /></div>
+        <div><label>Unit Price (LKR)</label><input type="number" id="bookPriceInput" value="1000" min="1" /></div>
+        <div><label>Commission (%)</label><input type="number" id="bookCommInput" value="10" min="0" max="100" step="0.5" /></div>
+        <div style="display:flex; align-items:flex-end;">
+          <button style="width:100%;" onclick="addOrUpdateBook()">➕ Add / Update Book</button>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table>
+          <thead><tr><th>Book Title</th><th>Price (LKR)</th><th>Commission (%)</th><th>Comm. per Book</th><th>Action</th></tr></thead>
+          <tbody id="booksTableBody"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- MARKETING ORDER & RECEIPT APPROVAL -->
+    <div class="card">
+      <h2>✅ Marketing Orders & Payment Receipt Approvals</h2>
+      <div class="table-wrap">
+        <table>
+          <thead>
+            <tr><th>Date</th><th>Member</th><th>Customer & Ref</th><th>Book (Qty)</th><th>Sale</th><th>Commission</th><th>Receipt</th><th>Action</th></tr>
+          </thead>
+          <tbody id="approvalTableBody"></tbody>
+        </table>
+      </div>
     </div>
 
     <div class="g2">
       <div class="card">
-        <h2>💼 Salary Bonus & Treat Settings</h2>
+        <h2>💼 Wastage & General Settings</h2>
         <div class="g2">
-          <div><label>Commission (%)</label><input type="number" id="cfgComm" value="5" min="0" onchange="saveConfig()" /></div>
-          <div><label>Bonus per Order (LKR)</label><input type="number" id="cfgBonus" value="500" min="0" onchange="saveConfig()" /></div>
           <div><label>Max Wastage Limit for Treat</label><input type="number" id="cfgWasteLimit" value="5" min="0" onchange="saveConfig()" /></div>
-          <div><label>Staff Name for Salary Calc</label><input id="cfgSalStaff" value="Nimal" oninput="renderSalaryCalc()" /></div>
+          <div><label>Period for Chart</label>
+            <select id="chartPeriodSelect" onchange="renderPaperChart()">
+              <option value="daily">Daily (Today)</option>
+              <option value="monthly">Monthly (This Month)</option>
+            </select>
+          </div>
         </div>
-        <div id="salaryCalcBox" class="box" style="margin-top:10px; font-size:13px;"></div>
+        <div id="paperChartBox" style="margin-top:12px;"></div>
       </div>
 
-      <div class="card">
-        <h2>📊 Daily & Monthly Paper Type Chart</h2>
-        <div style="margin-bottom:10px;">
-          <label>Chart Period</label>
-          <select id="chartPeriodSelect" onchange="renderPaperChart()">
-            <option value="daily">Daily (Today)</option>
-            <option value="monthly">Monthly (This Month)</option>
-          </select>
-        </div>
-        <div id="paperChartBox"></div>
+      <div class="card" style="border-color: var(--bad);">
+        <h2 style="color:#fca5a5;">⚠️ Danger Zone — App Reset</h2>
+        <p style="font-size:12px; color:var(--muted); margin-top:0;">
+          සියලුම local data reset කිරීමට පහළ <strong>App Reset</strong> button එක click කර Password (<code>1234</code>) confirm කරන්න.
+        </p>
+        <button class="bad" onclick="triggerAppReset()">🛑 App Reset</button>
       </div>
-    </div>
-
-    <div class="card" style="border-color: var(--bad);">
-      <h2 style="color:#fca5a5;">⚠️ Danger Zone — App Reset</h2>
-      <button class="bad" onclick="triggerAppReset()">🛑 App Reset</button>
     </div>
   </div>
 
 </div>
 
-<script>
-  const CLOUD_WEBHOOK_URL = "";
-  const STORAGE_KEY = "cosmic_printers_erp_v9";
-  const LOCK_DURATION_MS = 24 * 60 * 60 * 1000;
+<!-- Receipt Image Preview Modal -->
+<div id="imgModal" class="modal-bg" onclick="this.classList.remove('open')">
+  <div class="modal-box" onclick="event.stopPropagation()">
+    <img id="imgModalSrc" src="" alt="Receipt Preview" />
+    <div style="margin-top:10px;">
+      <button class="sec sm" onclick="document.getElementById('imgModal').classList.remove('open')">Close</button>
+    </div>
+  </div>
+</div>
 
-  let pendingTabTarget = null;
-  let unlockedTabs = new Set(["customer-app"]);
+<script>
+  const OWNER_RESET_PIN = "1234";
+  const STORAGE_KEY = "cosmic_printers_erp_v6";
 
   const defaultState = {
-    pins: {
-      "inventory-prod": "2222",
-      "marketing-tab": "1111",
-      "finance-tab": "3333",
-      "owner-tab": "9999"
-    },
-    security: {
-      failedAttempts: { "inventory-prod": 0, "marketing-tab": 0, "finance-tab": 0, "owner-tab": 0 },
-      lockedUntil: { "inventory-prod": 0, "marketing-tab": 0, "finance-tab": 0, "owner-tab": 0 }
-    },
-    config: { commPct: 5, orderBonus: 500, maxWasteLimit: 5 },
+    config: { maxWasteLimit: 5 },
     activePrintingItem: "None scanned yet",
-    staff: [
-      { name: "Nimal", dept: "Marketing", salary: 35000 },
-      { name: "Saman", dept: "Production", salary: 38000 }
+    marketingTeam: [
+      { id: "MKT-1", name: "Nimal", phone: "0771112223", code: "MKT-001" },
+      { id: "MKT-2", name: "Kasun", phone: "0712223334", code: "MKT-002" }
+    ],
+    books: [
+      { id: "B1", name: "A/L Physics Paper Pack", price: 1200, commPct: 10 },
+      { id: "B2", name: "O/L Maths Past Papers", price: 950, commPct: 8 }
     ],
     inventory: [
       { code: "QR-A4-80-01", category: "Paper", name: "A4 80gsm Copy Paper", qty: 2000, cost: 5 },
       { code: "QR-P135-01", category: "Photo Paper", name: "Photo 135gsm", qty: 300, cost: 30 }
     ],
-    orders: [], wastage: [], otherExpenses: [], receipts: [], nayas: []
+    orders: [],
+    wastage: [],
+    otherExpenses: [],
+    receipts: [],
+    nayas: []
   };
 
   let state = loadState();
@@ -476,138 +624,20 @@
       const raw = localStorage.getItem(STORAGE_KEY);
       if (!raw) return structuredClone(defaultState);
       const parsed = JSON.parse(raw);
-      return {
-        ...structuredClone(defaultState),
-        ...parsed,
-        pins: { ...structuredClone(defaultState.pins), ...(parsed.pins || {}) },
-        security: {
-          failedAttempts: { ...structuredClone(defaultState.security.failedAttempts), ...((parsed.security && parsed.security.failedAttempts) || {}) },
-          lockedUntil: { ...structuredClone(defaultState.security.lockedUntil), ...((parsed.security && parsed.security.lockedUntil) || {}) }
-        }
-      };
-    } catch { return structuredClone(defaultState); }
+      return { ...structuredClone(defaultState), ...parsed };
+    } catch {
+      return structuredClone(defaultState);
+    }
   }
 
-  function saveState(eventType = "SYNC", payload = {}) {
+  function saveState() {
     localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    if (CLOUD_WEBHOOK_URL && navigator.onLine) {
-      document.getElementById("cloudBadge").textContent = "Cloud: Syncing...";
-      fetch(CLOUD_WEBHOOK_URL, {
-        method: "POST", mode: "no-cors",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ eventType, payload })
-      }).then(() => { document.getElementById("cloudBadge").textContent = "Cloud: Synced"; })
-        .catch(() => { document.getElementById("cloudBadge").textContent = "Cloud: Offline"; });
-    }
   }
 
   function todayISO() { return new Date().toISOString().slice(0, 10); }
   function monthISO() { return new Date().toISOString().slice(0, 7); }
 
-  function setCustomerOnlyMode(enabled) {
-    document.body.classList.toggle("customer-only-mode", enabled);
-    if (enabled) {
-      document.getElementById("deptSub").textContent = "Order Submission Portal";
-    }
-  }
-
-  function isTabLocked(tabId) {
-    const until = Number(state.security.lockedUntil[tabId] || 0);
-    if (until <= 0) return false;
-    if (Date.now() >= until) {
-      state.security.lockedUntil[tabId] = 0;
-      state.security.failedAttempts[tabId] = 0;
-      saveState("AUTO_UNLOCK", { tabId });
-      return false;
-    }
-    return true;
-  }
-
-  function formatRemainingLock(tabId) {
-    const rem = Math.max(0, Number(state.security.lockedUntil[tabId] || 0) - Date.now());
-    const hrs = Math.floor(rem / (1000 * 60 * 60));
-    const mins = Math.floor((rem % (1000 * 60 * 60)) / (1000 * 60));
-    return `${hrs}h ${mins}m left`;
-  }
-
-  function openLockForTab(tabId) {
-    setCustomerOnlyMode(false);
-    pendingTabTarget = tabId;
-    const names = {
-      "inventory-prod": "Production & QR Inventory",
-      "marketing-tab": "Marketing Department",
-      "finance-tab": "Finance & Credit",
-      "owner-tab": "Owner HQ (Private)"
-    };
-    document.getElementById("lockDeptLabel").textContent = `${names[tabId] || tabId} සඳහා Password / PIN ඇතුළත් කරන්න:`;
-    document.getElementById("deptPinInput").value = "";
-    document.getElementById("lockErrorMsg").textContent = "";
-
-    const locked = isTabLocked(tabId);
-    const fails = Number(state.security.failedAttempts[tabId] || 0);
-    document.getElementById("lockAttemptsInfo").textContent = locked
-      ? "Status: Locked (3 wrong attempts)"
-      : `Wrong attempts: ${fails} / 3 (3rd wrong attempt locks for 24h)`;
-
-    document.getElementById("pinEntryArea").style.display = locked ? "none" : "block";
-    document.getElementById("lockedOutArea").style.display = locked ? "block" : "none";
-    if (locked) {
-      document.getElementById("lockCountdownText").textContent = `Unlock in: ${formatRemainingLock(tabId)}`;
-    }
-
-    document.getElementById("lockScreen").style.display = "flex";
-    if (!locked) setTimeout(() => document.getElementById("deptPinInput").focus(), 50);
-  }
-
-  function verifyDeptPin() {
-    const tabId = pendingTabTarget;
-    if (!tabId || isTabLocked(tabId)) return openLockForTab(tabId);
-    const entered = document.getElementById("deptPinInput").value.trim();
-    const expected = String(state.pins[tabId] || "");
-
-    if (entered === expected) {
-      state.security.failedAttempts[tabId] = 0;
-      state.security.lockedUntil[tabId] = 0;
-      saveState("PIN_SUCCESS", { tabId });
-      unlockedTabs.add(tabId);
-      document.getElementById("lockScreen").style.display = "none";
-      const btn = document.querySelector(`.tab[data-tab="${tabId}"]`);
-      activateTabDirectly(tabId, btn);
-    } else {
-      const nextFails = Number(state.security.failedAttempts[tabId] || 0) + 1;
-      state.security.failedAttempts[tabId] = nextFails;
-      if (nextFails >= 3) {
-        state.security.lockedUntil[tabId] = Date.now() + LOCK_DURATION_MS;
-        saveState("PIN_LOCKED_24H", { tabId });
-        openLockForTab(tabId);
-      } else {
-        saveState("PIN_FAIL", { tabId, attempts: nextFails });
-        document.getElementById("lockAttemptsInfo").textContent = `Wrong attempts: ${nextFails} / 3 (3rd wrong attempt locks for 24h)`;
-        document.getElementById("lockErrorMsg").textContent = `වැරදි PIN එකකි! තව උත්සාහ ${3 - nextFails}ක් ඇත.`;
-      }
-    }
-  }
-
-  function fallbackToCustomer() {
-    document.getElementById("lockScreen").style.display = "none";
-    setCustomerOnlyMode(true);
-    activateTabDirectly("customer-app", document.querySelector('.tab[data-tab="customer-app"]'));
-  }
-
-  function lockCurrentSession() {
-    unlockedTabs = new Set(["customer-app"]);
-    activateTabDirectly("customer-app", document.querySelector('.tab[data-tab="customer-app"]'));
-  }
-
-  function handleTabClick(tabId, btn) {
-    if (!state.pins[tabId] || unlockedTabs.has(tabId)) {
-      activateTabDirectly(tabId, btn);
-    } else {
-      openLockForTab(tabId);
-    }
-  }
-
-  function activateTabDirectly(tabId, btn) {
+  function openTab(tabId, btn) {
     document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
     document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
     document.getElementById(tabId).classList.add("active");
@@ -615,70 +645,10 @@
     renderAll();
   }
 
-  function applyDeptUrlOnLoad() {
-    const dept = (new URLSearchParams(window.location.search).get("dept") || "").toLowerCase();
-    if (dept === "customer") {
-      setCustomerOnlyMode(true);
-      activateTabDirectly("customer-app", document.querySelector('.tab[data-tab="customer-app"]'));
-      return;
-    }
-
-    const map = {
-      marketing: "marketing-tab",
-      production: "inventory-prod",
-      finance: "finance-tab",
-      owner: "owner-tab"
-    };
-    const target = map[dept];
-    if (!target) return;
-    document.getElementById("deptSub").textContent = `Department Link: ${dept.toUpperCase()} (3-Strike 24h Lock)`;
-    if (state.pins[target]) {
-      openLockForTab(target);
-    } else {
-      activateTabDirectly(target, document.querySelector(`.tab[data-tab="${target}"]`));
-    }
-  }
-
-  function saveNewDeptPins() {
-    const pProd = document.getElementById("pinProdInput").value.trim();
-    const pMkt = document.getElementById("pinMktInput").value.trim();
-    const pFin = document.getElementById("pinFinInput").value.trim();
-    const pOwn = document.getElementById("pinOwnerInput").value.trim();
-    if (!pProd || !pMkt || !pFin || !pOwn) return alert("සියලුම PINs ඇතුළත් කරන්න.");
-
-    state.pins["inventory-prod"] = pProd;
-    state.pins["marketing-tab"] = pMkt;
-    state.pins["finance-tab"] = pFin;
-    state.pins["owner-tab"] = pOwn;
-    saveState("UPDATE_PINS");
-    renderAll();
-    alert("අලුත් Department Passwords / PINs සාර්ථකව save වුණා!");
-  }
-
-  function clearAllDepartmentLocks() {
-    Object.keys(state.security.lockedUntil).forEach(k => {
-      state.security.lockedUntil[k] = 0;
-      state.security.failedAttempts[k] = 0;
-    });
-    saveState("UNLOCK_ALL");
-    renderAll();
-    alert("සියලුම 24h locks unlock කරන ලදී.");
-  }
-
-  function populateAvailableDates() {
-    const sel = document.getElementById("custAvailableDateSelect");
-    const opts = [];
-    const cur = new Date();
-    for (let i = 0; i < 14 && opts.length < 8; i++) {
-      const d = new Date(cur);
-      d.setDate(cur.getDate() + i);
-      if (d.getDay() !== 0) {
-        const iso = d.toISOString().slice(0, 10);
-        const label = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) + ` (${iso})`;
-        opts.push(`<option value="${iso}">${label}</option>`);
-      }
-    }
-    sel.innerHTML = opts.join("");
+  function previewImg(src) {
+    if (!src) return;
+    document.getElementById("imgModalSrc").src = src;
+    document.getElementById("imgModal").classList.add("open");
   }
 
   function readPhoto(fileInput, cb) {
@@ -689,6 +659,41 @@
     r.readAsDataURL(f);
   }
 
+  function populateAvailableDates() {
+    const sel = document.getElementById("custAvailableDateSelect");
+    const options = [];
+    const cur = new Date();
+    for (let i = 0; i < 14 && options.length < 8; i++) {
+      const d = new Date(cur);
+      d.setDate(cur.getDate() + i);
+      if (d.getDay() !== 0) {
+        const iso = d.toISOString().slice(0, 10);
+        const label = d.toLocaleDateString("en-GB", { weekday: "short", day: "numeric", month: "short" }) + ` (${iso})`;
+        options.push(`<option value="${iso}">${label}</option>`);
+      }
+    }
+    sel.innerHTML = options.join("");
+  }
+
+  /* --- CUSTOMER ORDERS --- */
+  function addCustomerOrder() {
+    const customer = document.getElementById("custNameInput").value.trim() || "Customer";
+    const rep = document.getElementById("custRepInput").value.trim() || "Direct";
+    const payMethod = document.getElementById("custPayInput").value;
+    const paperType = document.getElementById("custPaperInput").value;
+    const sheets = Math.max(1, parseInt(document.getElementById("custSheetsInput").value || "1", 10));
+    const rate = Math.max(0, parseFloat(document.getElementById("custRateInput").value || "0"));
+    const printDate = document.getElementById("custAvailableDateSelect").value || todayISO();
+
+    state.orders.unshift({
+      id: "ORD-" + Math.floor(1000 + Math.random() * 9000),
+      date: todayISO(), printDate, customer, rep, payMethod, paperType, sheets, total: sheets * rate
+    });
+    saveState();
+    renderAll();
+  }
+
+  /* --- INVENTORY & QR --- */
   function generateQR() {
     const code = (document.getElementById("invCodeInput").value || "").trim() || "QR-ITEM";
     const cat = document.getElementById("invCategoryInput").value;
@@ -702,31 +707,19 @@
       </div>`;
   }
 
-  function addCustomerOrder() {
-    const customer = document.getElementById("custNameInput").value.trim() || "Customer";
-    const rep = document.getElementById("custRepInput").value.trim() || "Direct";
-    const payMethod = document.getElementById("custPayInput").value;
-    const paperType = document.getElementById("custPaperInput").value;
-    const sheets = Math.max(1, parseInt(document.getElementById("custSheetsInput").value || "1", 10));
-    const rate = Math.max(0, parseFloat(document.getElementById("custRateInput").value || "0"));
-    const printDate = document.getElementById("custAvailableDateSelect").value || todayISO();
-    const ord = { id: "ORD-" + Math.floor(1000 + Math.random() * 9000), date: todayISO(), printDate, customer, rep, payMethod, paperType, sheets, total: sheets * rate };
-    state.orders.unshift(ord);
-    saveState("CUSTOMER_ORDER", ord);
-    renderAll();
-  }
-
   function addInventoryItem() {
     const code = document.getElementById("invCodeInput").value.trim();
     const category = document.getElementById("invCategoryInput").value;
     const name = document.getElementById("invNameInput").value.trim();
     const qty = Math.max(1, parseInt(document.getElementById("invQtyInput").value || "1", 10));
     const cost = Math.max(0, parseFloat(document.getElementById("invCostInput").value || "0"));
-    if (!code || !name) return alert("Code සහ Name ඇතුළත් කරන්න.");
-    const ex = state.inventory.find(i => i.code.toLowerCase() === code.toLowerCase());
-    if (ex) { ex.category = category; ex.name = name; ex.qty += qty; ex.cost = cost; }
-    else state.inventory.push({ code, category, name, qty, cost });
-    saveState("ADD_INVENTORY", { code, category, name, qty });
+    if (!code || !name) return alert("QR/Barcode සහ Item Name ඇතුළත් කරන්න.");
+    const existing = state.inventory.find(i => i.code.toLowerCase() === code.toLowerCase());
+    if (existing) { existing.category = category; existing.name = name; existing.qty += qty; existing.cost = cost; }
+    else { state.inventory.push({ code, category, name, qty, cost }); }
+    document.getElementById("invCodeInput").value = "";
+    document.getElementById("invNameInput").value = "";
+    saveState();
     renderAll();
   }
 
@@ -734,12 +727,12 @@
     const code = document.getElementById("scanCodeInput").value.trim();
     const take = Math.max(1, parseInt(document.getElementById("scanQtyInput").value || "1", 10));
     const item = state.inventory.find(i => i.code.toLowerCase() === code.toLowerCase());
-    if (!item) return alert("Code එක හමු නොවීය.");
+    if (!item) return alert("මෙම QR/Barcode code එක Inventory එකේ නැත.");
     if (item.qty < take) return alert("Stock ප්‍රමාණවත් නැත.");
     item.qty -= take;
     state.activePrintingItem = `[${item.category}] ${item.name} (${item.code}) — Taken: ${take}`;
     document.getElementById("scanCodeInput").value = "";
-    saveState("SCAN_PRINT", { code, take });
+    saveState();
     renderAll();
   }
 
@@ -750,190 +743,356 @@
     readPhoto(fileInp, photo => {
       state.wastage.unshift({ date: todayISO(), qty, reason, photo });
       fileInp.value = "";
-      saveState("WASTAGE", { qty, reason });
+      document.getElementById("wasteReasonInput").value = "";
+      saveState();
       renderAll();
     });
   }
 
   function addOtherExpense() {
-    const title = document.getElementById("otherExpTitleInput").value.trim() || "Daily Expense";
-    const amt = Math.max(0, parseFloat(document.getElementById("otherExpAmtInput").value || "0"));
+    const title = document.getElementById("otherExpTitleInput").value.trim() || "Other Expense";
+    const amount = Math.max(0, parseFloat(document.getElementById("otherExpAmtInput").value || "0"));
     const fileInp = document.getElementById("otherExpPhotoFile");
     readPhoto(fileInp, photo => {
-      state.otherExpenses.unshift({ date: todayISO(), title, amt, photo });
+      state.otherExpenses.unshift({ date: todayISO(), title, amount, photo });
       fileInp.value = "";
-      saveState("OTHER_EXPENSE", { title, amt });
+      document.getElementById("otherExpTitleInput").value = "";
+      saveState();
       renderAll();
     });
   }
 
-  function addMarketingReceipt() {
-    const officer = document.getElementById("mktOfficerInput").value.trim() || "Marketing";
-    const customer = document.getElementById("mktCustNameInput").value.trim() || "Customer";
-    const sale = Math.max(0, parseFloat(document.getElementById("mktSaleInput").value || "0"));
-    const slipRef = document.getElementById("mktSlipInput").value.trim() || "-";
-    const commission = (sale * state.config.commPct) / 100;
-    const rec = { id: "RCP-" + Math.floor(1000 + Math.random() * 9000), date: todayISO(), month: monthISO(), officer, customer, sale, commission, slipRef, status: "PENDING" };
-    state.receipts.unshift(rec);
-    saveState("MKT_RECEIPT", rec);
+  /* --- MARKETING TEAM MANAGEMENT --- */
+  function addMarketingMember() {
+    const name = document.getElementById("mtNameInput").value.trim();
+    const phone = document.getElementById("mtPhoneInput").value.trim();
+    const code = document.getElementById("mtCodeInput").value.trim() || `MKT-${String(state.marketingTeam.length + 1).padStart(3, "0")}`;
+    if (!name) return alert("Member නම ඇතුළත් කරන්න.");
+    state.marketingTeam.push({ id: "M-" + Date.now() + Math.random(), name, phone, code });
+    document.getElementById("mtNameInput").value = "";
+    document.getElementById("mtPhoneInput").value = "";
+    document.getElementById("mtCodeInput").value = "";
+    saveState();
     renderAll();
   }
 
-  function decideReceipt(id, accepted) {
+  function bulkAddMarketingMembers() {
+    const raw = document.getElementById("mtBulkInput").value.trim();
+    if (!raw) return alert("නම් ලැයිස්තුව paste කරන්න.");
+    const names = raw.split(/[\n,]+/).map(s => s.trim()).filter(Boolean);
+    names.forEach(name => {
+      const code = `MKT-${String(state.marketingTeam.length + 1).padStart(3, "0")}`;
+      state.marketingTeam.push({ id: "M-" + Date.now() + Math.random(), name, phone: "", code });
+    });
+    document.getElementById("mtBulkInput").value = "";
+    saveState();
+    renderAll();
+    alert(`සාර්ථකව සාමාජිකයන් ${names.length} දෙනෙක් එකතු කළා!`);
+  }
+
+  function removeMarketingMember(id) {
+    if (!confirm("මෙම සාමාජිකයා ඉවත් කරන්නද?")) return;
+    state.marketingTeam = state.marketingTeam.filter(m => m.id !== id);
+    saveState();
+    renderAll();
+  }
+
+  /* --- BOOKS & COMMISSION % --- */
+  function addOrUpdateBook() {
+    const name = document.getElementById("bookNameInput").value.trim();
+    const price = Math.max(1, parseFloat(document.getElementById("bookPriceInput").value || "0"));
+    const commPct = Math.max(0, Math.min(100, parseFloat(document.getElementById("bookCommInput").value || "0")));
+    if (!name) return alert("පොතේ නම ඇතුළත් කරන්න.");
+
+    const existing = state.books.find(b => b.name.toLowerCase() === name.toLowerCase());
+    if (existing) {
+      existing.price = price;
+      existing.commPct = commPct;
+    } else {
+      state.books.push({ id: "B-" + Date.now(), name, price, commPct });
+    }
+    document.getElementById("bookNameInput").value = "";
+    saveState();
+    renderAll();
+  }
+
+  function deleteBook(id) {
+    if (!confirm("මෙම පොත ඉවත් කරන්නද?")) return;
+    state.books = state.books.filter(b => b.id !== id);
+    saveState();
+    renderAll();
+  }
+
+  /* --- MARKETING ORDER UPLOAD --- */
+  function calcLiveCommission() {
+    const bookId = document.getElementById("mktBookSelect").value;
+    const qty = Math.max(1, parseInt(document.getElementById("mktQtyInput").value || "1", 10));
+    const book = state.books.find(b => b.id === bookId);
+    const prev = document.getElementById("liveCommPreview");
+    if (!book) { prev.textContent = "LKR 0 / Comm: LKR 0"; return; }
+    const total = book.price * qty;
+    const comm = (total * book.commPct) / 100;
+    prev.textContent = `LKR ${total.toLocaleString()} / Comm (${book.commPct}%): LKR ${comm.toFixed(2)}`;
+  }
+
+  function addMarketingOrder() {
+    const officer = document.getElementById("mktOfficerInput").value.trim();
+    const customer = document.getElementById("mktCustNameInput").value.trim() || "Customer";
+    const bookId = document.getElementById("mktBookSelect").value;
+    const qty = Math.max(1, parseInt(document.getElementById("mktQtyInput").value || "1", 10));
+    const slipRef = document.getElementById("mktSlipInput").value.trim() || "-";
+    const fileInp = document.getElementById("mktReceiptPhoto");
+
+    if (!officer) return alert("Marketing Member නම තෝරන්න හෝ type කරන්න.");
+    const book = state.books.find(b => b.id === bookId);
+    if (!book) return alert("කරුණාකර Book එකක් තෝරන්න.");
+
+    const saleTotal = book.price * qty;
+    const commission = (saleTotal * book.commPct) / 100;
+
+    readPhoto(fileInp, photo => {
+      state.receipts.unshift({
+        id: "R-" + Date.now(),
+        date: todayISO(),
+        officer,
+        customer,
+        bookName: book.name,
+        qty,
+        commPct: book.commPct,
+        saleTotal,
+        commission,
+        slipRef,
+        photo,
+        status: "Pending"
+      });
+      document.getElementById("mktCustNameInput").value = "";
+      document.getElementById("mktSlipInput").value = "";
+      document.getElementById("mktQtyInput").value = "1";
+      fileInp.value = "";
+      saveState();
+      renderAll();
+      alert("Order & Payment Receipt සාර්ථකව Upload කළා!");
+    });
+  }
+
+  function setReceiptStatus(id, status) {
     const r = state.receipts.find(x => x.id === id);
     if (!r) return;
-    r.status = accepted ? "ACCEPTED" : "REJECTED";
-    saveState("RECEIPT_DECISION", { id, status: r.status });
+    r.status = status;
+    saveState();
     renderAll();
   }
 
+  /* --- FINANCE NAYA --- */
   function addNaya() {
     const type = document.getElementById("nayaTypeInput").value;
     const party = document.getElementById("nayaPartyInput").value.trim() || "Party";
-    const amount = Math.max(0, parseFloat(document.getElementById("nayaAmtInput").value || "0"));
-    const dueDate = document.getElementById("nayaDueInput").value || todayISO();
-    state.nayas.unshift({ id: "NY-" + Math.floor(1000 + Math.random() * 9000), type, party, amount, dueDate, settled: false });
-    saveState("CREDIT_ADD", { type, party, amount });
+    const amount = Math.max(1, parseFloat(document.getElementById("nayaAmtInput").value || "0"));
+    const due = document.getElementById("nayaDueInput").value || todayISO();
+    state.nayas.unshift({ id: "N-" + Date.now(), type, party, amount, due, status: "Unpaid" });
+    document.getElementById("nayaPartyInput").value = "";
+    saveState();
     renderAll();
   }
 
-  function notifyCustomerFromFinance(id) {
+  function markNayaPaid(id) {
     const n = state.nayas.find(x => x.id === id);
-    if (!n) return;
-    document.getElementById("customerAlertText").textContent = ` ${n.party} — හිඟ ශේෂය LKR ${n.amount.toFixed(2)} (Due: ${n.dueDate}) පියවීමට මතක් කිරීමකි.`;
-    document.getElementById("customerAlertBox").style.display = "block";
-    activateTabDirectly("customer-app", document.querySelector('.tab[data-tab="customer-app"]'));
+    if (n) { n.status = "Paid"; saveState(); renderAll(); }
   }
 
-  function toggleNayaPaid(id) {
-    const n = state.nayas.find(x => x.id === id);
-    if (!n) return;
-    n.settled = !n.settled;
-    saveState("CREDIT_PAID", { id, settled: n.settled });
-    renderAll();
+  function notifyCustomerApp(party, amount, due) {
+    const box = document.getElementById("customerAlertBox");
+    document.getElementById("customerAlertText").textContent = `Reminder: ${party} — Pending LKR ${amount.toLocaleString()} (Due: ${due}).`;
+    box.style.display = "block";
+    alert("Notification sent to Customer App banner!");
   }
 
-  function addStaffMember() {
-    const name = document.getElementById("staffNameInput").value.trim();
-    const dept = document.getElementById("staffDeptInput").value;
-    const salary = Math.max(0, parseFloat(document.getElementById("staffSalaryInput").value || "0"));
-    if (!name) return alert("Staff Name ඇතුළත් කරන්න.");
-    state.staff.push({ name, dept, salary });
-    document.getElementById("staffNameInput").value = "";
-    saveState("ADD_STAFF", { name, dept, salary });
-    renderAll();
-  }
-
+  /* --- SETTINGS & RESET --- */
   function saveConfig() {
-    state.config.commPct = Math.max(0, parseFloat(document.getElementById("cfgComm").value || "0"));
-    state.config.orderBonus = Math.max(0, parseFloat(document.getElementById("cfgBonus").value || "0"));
-    state.config.maxWasteLimit = Math.max(0, parseInt(document.getElementById("cfgWasteLimit").value || "0", 10));
-    saveState("SAVE_CONFIG", state.config);
+    state.config.maxWasteLimit = Math.max(0, parseInt(document.getElementById("cfgWasteLimit").value || "5", 10));
+    saveState();
     renderAll();
   }
 
-  function renderSalaryCalc() {
-    const staffName = (document.getElementById("cfgSalStaff").value || "").trim().toLowerCase();
-    const member = state.staff.find(s => s.name.toLowerCase().includes(staffName));
-    const base = member ? member.salary : 35000;
-    const earnedComm = state.receipts.filter(r => r.status === "ACCEPTED" && r.month === monthISO() && (!staffName || r.officer.toLowerCase().includes(staffName))).reduce((s, r) => s + r.commission, 0);
-    const ordCnt = state.orders.filter(o => !staffName || o.rep.toLowerCase().includes(staffName)).length;
-    const bonus = ordCnt * state.config.orderBonus;
-    document.getElementById("salaryCalcBox").innerHTML = `Base: <strong>LKR ${base.toFixed(2)}</strong> | Bonus: <strong>LKR ${bonus.toFixed(2)}</strong> | Comm: <strong>LKR ${earnedComm.toFixed(2)}</strong><br>Total: <strong style="color:var(--ok);">LKR ${(base + bonus + earnedComm).toFixed(2)}</strong>`;
+  function triggerAppReset() {
+    const pin = prompt("Owner Reset Password ඇතුළත් කරන්න:");
+    if (pin !== OWNER_RESET_PIN) return alert("Password වැරදියි!");
+    if (!confirm("Are you sure? සියලුම data ස්ථිරවම මැකී යනු ඇත.")) return;
+    localStorage.removeItem(STORAGE_KEY);
+    state = structuredClone(defaultState);
+    renderAll();
+    alert("App data reset completed.");
+  }
+
+  /* --- RENDERING --- */
+  function renderMarketingTeam() {
+    const q = (document.getElementById("mtSearchInput").value || "").toLowerCase();
+    const filtered = state.marketingTeam.filter(m =>
+      m.name.toLowerCase().includes(q) || (m.phone || "").includes(q) || (m.code || "").toLowerCase().includes(q)
+    );
+    document.getElementById("teamTotalBadge").textContent = `${state.marketingTeam.length} Members`;
+    document.getElementById("mktTeamCountKPI").textContent = state.marketingTeam.length;
+
+    document.getElementById("mktTeamDatalist").innerHTML = state.marketingTeam
+      .map(m => `<option value="${m.name}">${m.code}${m.phone ? " • " + m.phone : ""}</option>`).join("");
+
+    document.getElementById("mtTableBody").innerHTML = filtered.map((m, i) => `
+      <tr>
+        <td>${i + 1}</td>
+        <td><strong>${m.name}</strong></td>
+        <td>${m.phone || "-"}</td>
+        <td><span class="pill">${m.code}</span></td>
+        <td><button class="bad sm" onclick="removeMarketingMember('${m.id}')">Remove</button></td>
+      </tr>
+    `).join("") || `<tr><td colspan="5" style="color:var(--muted);">No members found.</td></tr>`;
+  }
+
+  function renderBooks() {
+    document.getElementById("booksTableBody").innerHTML = state.books.map(b => `
+      <tr>
+        <td><strong>${b.name}</strong></td>
+        <td>LKR ${b.price.toLocaleString()}</td>
+        <td><span class="pill warn">${b.commPct}%</span></td>
+        <td style="color:var(--ok);">LKR ${((b.price * b.commPct) / 100).toFixed(2)}</td>
+        <td><button class="bad sm" onclick="deleteBook('${b.id}')">Delete</button></td>
+      </tr>
+    `).join("");
+
+    const sel = document.getElementById("mktBookSelect");
+    const prevVal = sel.value;
+    sel.innerHTML = state.books.map(b =>
+      `<option value="${b.id}">${b.name} — LKR ${b.price.toLocaleString()} (${b.commPct}% Comm)</option>`
+    ).join("");
+    if (prevVal && state.books.some(b => b.id === prevVal)) sel.value = prevVal;
+    calcLiveCommission();
+  }
+
+  function renderMarketingStats() {
+    const officer = (document.getElementById("mktOfficerInput").value || "").trim().toLowerCase();
+    const list = officer ? state.receipts.filter(r => r.officer.toLowerCase().includes(officer)) : state.receipts;
+
+    const approvedSum = list.filter(r => r.status === "Approved").reduce((s, r) => s + r.commission, 0);
+    const pendingCnt = list.filter(r => r.status === "Pending").length;
+
+    document.getElementById("mktApprovedSum").textContent = `LKR ${approvedSum.toFixed(2)}`;
+    document.getElementById("mktPendingNum").textContent = pendingCnt;
+
+    document.getElementById("mktTableBody").innerHTML = list.map(r => {
+      const cls = r.status === "Approved" ? "ok" : r.status === "Rejected" ? "bad" : "warn";
+      const thumb = r.photo ? `<img src="${r.photo}" class="thumb" onclick="previewImg('${r.photo}')" />` : `<span style="color:var(--muted); font-size:11px;">No photo</span>`;
+      return `
+        <tr>
+          <td>${r.date}</td>
+          <td>${r.officer}</td>
+          <td>${r.customer}<br><span style="font-size:11px; color:var(--muted);">Ref: ${r.slipRef}</span></td>
+          <td>${r.bookName} (x${r.qty})</td>
+          <td>LKR ${r.saleTotal.toLocaleString()}</td>
+          <td style="color:var(--ok);">LKR ${r.commission.toFixed(2)} <span style="font-size:10px;">(${r.commPct}%)</span></td>
+          <td>${thumb}</td>
+          <td><span class="pill ${cls}">${r.status}</span></td>
+        </tr>`;
+    }).join("") || `<tr><td colspan="8" style="color:var(--muted);">No orders uploaded yet.</td></tr>`;
+  }
+
+  function renderApprovals() {
+    document.getElementById("approvalTableBody").innerHTML = state.receipts.map(r => {
+      const thumb = r.photo ? `<img src="${r.photo}" class="thumb" onclick="previewImg('${r.photo}')" />` : "-";
+      const actions = r.status === "Pending"
+        ? `<div style="display:flex; gap:5px;">
+             <button class="ok sm" onclick="setReceiptStatus('${r.id}','Approved')">Accept</button>
+             <button class="bad sm" onclick="setReceiptStatus('${r.id}','Rejected')">Reject</button>
+           </div>`
+        : `<span class="pill ${r.status === 'Approved' ? 'ok' : 'bad'}">${r.status}</span>`;
+      return `
+        <tr>
+          <td>${r.date}</td>
+          <td><strong>${r.officer}</strong></td>
+          <td>${r.customer}<br><span style="font-size:11px; color:var(--muted);">Ref: ${r.slipRef}</span></td>
+          <td>${r.bookName} (x${r.qty})</td>
+          <td>LKR ${r.saleTotal.toLocaleString()}</td>
+          <td>LKR ${r.commission.toFixed(2)} (${r.commPct}%)</td>
+          <td>${thumb}</td>
+          <td>${actions}</td>
+        </tr>`;
+    }).join("") || `<tr><td colspan="8" style="color:var(--muted);">No receipts waiting for approval.</td></tr>`;
   }
 
   function renderPaperChart() {
     const period = document.getElementById("chartPeriodSelect").value;
-    const list = state.orders.filter(o => period === "daily" ? o.date === todayISO() : o.date.startsWith(monthISO()));
-    const sums = {};
-    list.forEach(o => { sums[o.paperType] = (sums[o.paperType] || 0) + o.sheets; });
-    const entries = Object.entries(sums);
-    const maxS = Math.max(1, ...entries.map(([, v]) => v));
+    const target = period === "daily" ? todayISO() : monthISO();
+    const map = {};
+    state.orders.forEach(o => {
+      if ((period === "daily" && o.date === target) || (period === "monthly" && o.date.startsWith(target))) {
+        map[o.paperType] = (map[o.paperType] || 0) + o.sheets;
+      }
+    });
+    const entries = Object.entries(map);
+    const max = Math.max(1, ...entries.map(e => e[1]));
     document.getElementById("paperChartBox").innerHTML = entries.length
-      ? entries.map(([k, v]) => `<div class="bar-row"><div class="bar-top"><span>${k}</span><strong>${v} sheets</strong></div><div class="bar-bg"><div class="bar-fill" style="width:${Math.round((v / maxS) * 100)}%"></div></div></div>`).join("")
-      : `<div style="font-size:12px; color:var(--muted);">Records නැත.</div>`;
-  }
-
-  function triggerAppReset() {
-    const pin = prompt("Owner Password ඇතුළත් කරන්න:");
-    if (pin !== state.pins["owner-tab"]) return alert("වැරදි Password!");
-    if (!confirm("Are you sure? සියලුම data reset කරන්නද?")) return;
-    localStorage.removeItem(STORAGE_KEY);
-    state = structuredClone(defaultState);
-    saveState("APP_RESET");
-    renderAll();
-    alert("Reset සම්පූර්ණයි!");
-  }
-
-  function exportJSON() {
-    const blob = new Blob([JSON.stringify(state, null, 2)], { type: "application/json" });
-    const url = URL.createObjectURL(blob);
-    const a = document.createElement("a");
-    a.href = url; a.download = "cosmic_sync_data.json"; a.click();
-    URL.revokeObjectURL(url);
-  }
-
-  function importJSON(ev) {
-    const f = ev.target.files && ev.target.files[0];
-    if (!f) return;
-    const r = new FileReader();
-    r.onload = () => {
-      try { state = { ...structuredClone(defaultState), ...JSON.parse(r.result) }; saveState(); renderAll(); }
-      catch { alert("Invalid JSON"); }
-    };
-    r.readAsText(f);
+      ? entries.map(([k, v]) => `
+          <div class="bar-row">
+            <div class="bar-top"><span>${k}</span><strong>${v} sheets</strong></div>
+            <div class="bar-bg"><div class="bar-fill" style="width:${(v/max)*100}%"></div></div>
+          </div>`).join("")
+      : `<div style="font-size:12px; color:var(--muted);">No print orders for this period yet.</div>`;
   }
 
   function renderAll() {
-    document.getElementById("pinProdInput").value = state.pins["inventory-prod"];
-    document.getElementById("pinMktInput").value = state.pins["marketing-tab"];
-    document.getElementById("pinFinInput").value = state.pins["finance-tab"];
-    document.getElementById("pinOwnerInput").value = state.pins["owner-tab"];
-
-    const deptLabels = {
-      "inventory-prod": "Production",
-      "marketing-tab": "Marketing",
-      "finance-tab": "Finance",
-      "owner-tab": "Owner HQ"
-    };
-    document.getElementById("lockStatusSummary").innerHTML = Object.keys(deptLabels).map(k => {
-      const locked = isTabLocked(k);
-      const fails = state.security.failedAttempts[k] || 0;
-      return `<strong>${deptLabels[k]}:</strong> ${locked ? `<span style="color:#fca5a5;">LOCKED (${formatRemainingLock(k)})</span>` : `Active (Fails: ${fails}/3)`}`;
-    }).join(" &nbsp;|&nbsp; ");
-
-    document.getElementById("cfgComm").value = state.config.commPct;
-    document.getElementById("cfgBonus").value = state.config.orderBonus;
     document.getElementById("cfgWasteLimit").value = state.config.maxWasteLimit;
     document.getElementById("activePrintItemLabel").textContent = state.activePrintingItem;
-    document.getElementById("customerOrdersBody").innerHTML = state.orders.map(o => `<tr><td>${o.id}</td><td>${o.customer}</td><td>${o.paperType}</td><td>${o.sheets}</td><td>${o.printDate}</td><td>LKR ${o.total.toFixed(2)}</td><td><span class="pill">${o.payMethod}</span></td></tr>`).join("");
-    document.getElementById("invCodesList").innerHTML = state.inventory.map(i => `<option value="${i.code}">${i.category} - ${i.name}</option>`).join("");
-    document.getElementById("inventoryTableBody").innerHTML = [...state.inventory].sort((a, b) => a.category.localeCompare(b.category)).map(i => `<tr><td><span class="pill">${i.code}</span></td><td><strong>${i.category}</strong></td><td>${i.name}</td><td>${i.qty}</td><td>LKR ${i.cost.toFixed(2)}</td></tr>`).join("");
-    const todayW = state.wastage.filter(w => w.date === todayISO()).reduce((s, w) => s + w.qty, 0);
-    document.getElementById("treatBanner").innerHTML = todayW <= state.config.maxWasteLimit
-      ? `🍪🍨 <strong>Treat Unlocked!</strong> Today wastage (${todayW}) <= Limit (${state.config.maxWasteLimit})`
-      : `⚠️ <strong>Treat Locked:</strong> Today wastage (${todayW}) > Limit (${state.config.maxWasteLimit}).`;
-    document.getElementById("wastageTableBody").innerHTML = state.wastage.map(w => `<tr><td>${w.photo ? `<img class="thumb" src="${w.photo}"/>` : "-"}</td><td>${w.reason}</td><td>${w.qty}</td><td>${w.date}</td></tr>`).join("");
-    document.getElementById("otherExpTableBody").innerHTML = state.otherExpenses.map(e => `<tr><td>${e.photo ? `<img class="thumb" src="${e.photo}"/>` : "-"}</td><td>${e.title}</td><td>LKR ${e.amt.toFixed(2)}</td><td>${e.date}</td></tr>`).join("");
-    const mktFilter = (document.getElementById("mktOfficerInput").value || "").trim().toLowerCase();
-    const approved = state.receipts.filter(r => r.status === "ACCEPTED" && r.month === monthISO() && (!mktFilter || r.officer.toLowerCase().includes(mktFilter))).reduce((s, r) => s + r.commission, 0);
-    const pending = state.receipts.filter(r => r.status === "PENDING").length;
-    document.getElementById("mktApprovedSum").textContent = `LKR ${approved.toFixed(2)}`;
-    document.getElementById("mktPendingNum").textContent = String(pending);
-    document.getElementById("mktTableBody").innerHTML = state.receipts.map(r => `<tr><td>${r.date}</td><td>${r.officer}</td><td>${r.customer}</td><td>LKR ${r.sale.toFixed(2)}</td><td>LKR ${r.commission.toFixed(2)}</td><td><span class="pill">${r.status}</span></td></tr>`).join("");
-    document.getElementById("approvalTableBody").innerHTML = state.receipts.filter(r => r.status === "PENDING").map(r => `<tr><td>${r.date}</td><td>${r.officer}</td><td>${r.customer} (${r.slipRef})</td><td>LKR ${r.sale.toFixed(2)}</td><td>LKR ${r.commission.toFixed(2)}</td><td><button class="ok sm" onclick="decideReceipt('${r.id}',true)">Accept</button> <button class="bad sm" onclick="decideReceipt('${r.id}',false)">Reject</button></td></tr>`).join("") || `<tr><td colspan="6" style="color:var(--muted);">Pending receipts නැත.</td></tr>`;
-    const sirNaya = state.nayas.filter(n => n.type === "SIR_OWES_US" && !n.settled).reduce((s, n) => s + n.amount, 0);
-    const supNaya = state.nayas.filter(n => n.type === "WE_OWE_SUPPLIER" && !n.settled).reduce((s, n) => s + n.amount, 0);
-    document.getElementById("sirNayaTotal").textContent = `LKR ${sirNaya.toFixed(2)}`;
-    document.getElementById("supNayaTotal").textContent = `LKR ${supNaya.toFixed(2)}`;
-    document.getElementById("nayaTableBody").innerHTML = state.nayas.map(n => `<tr><td><span class="pill">${n.type === "SIR_OWES_US" ? "Customer Due" : "Supplier Due"}</span></td><td>${n.party}</td><td>LKR ${n.amount.toFixed(2)}</td><td>${n.dueDate}</td><td>${n.settled ? "Settled" : "Unpaid"}</td><td>${n.type === "SIR_OWES_US" && !n.settled ? `<button class="sec sm" onclick="notifyCustomerFromFinance('${n.id}')">🔔 Notify Customer App</button> ` : ""}<button class="ok sm" onclick="toggleNayaPaid('${n.id}')">${n.settled ? "Reopen" : "Mark Paid"}</button></td></tr>`).join("");
-    document.getElementById("staffTableBody").innerHTML = state.staff.map(s => `<tr><td><strong>${s.name}</strong></td><td><span class="pill">${s.dept}</span></td><td>LKR ${s.salary.toFixed(2)}</td></tr>`).join("");
-    renderSalaryCalc();
+
+    // Customer Orders
+    document.getElementById("customerOrdersBody").innerHTML = state.orders.map(o => `
+      <tr>
+        <td>${o.id}</td><td>${o.customer}</td><td>${o.rep}</td><td>${o.paperType}</td>
+        <td>${o.sheets}</td><td>${o.printDate}</td><td>LKR ${o.total.toLocaleString()}</td>
+        <td><span class="pill">${o.payMethod}</span></td>
+      </tr>`).join("") || `<tr><td colspan="8" style="color:var(--muted);">No customer orders yet.</td></tr>`;
+
+    // Inventory
+    document.getElementById("invCodesList").innerHTML = state.inventory.map(i => `<option value="${i.code}">${i.name} (${i.qty})</option>`).join("");
+    document.getElementById("inventoryTableBody").innerHTML = state.inventory.map(i => `
+      <tr><td><strong>${i.code}</strong></td><td>${i.category}</td><td>${i.name}</td><td>${i.qty}</td><td>LKR ${i.cost}</td></tr>
+    `).join("");
+
+    // Wastage & Treat
+    const todayWaste = state.wastage.filter(w => w.date === todayISO()).reduce((s, w) => s + w.qty, 0);
+    document.getElementById("treatBanner").innerHTML = todayWaste <= state.config.maxWasteLimit
+      ? `<span style="color:var(--ok);">🎉 Great Job! Today's wastage: <strong>${todayWaste}</strong> (Limit: ${state.config.maxWasteLimit}) — Biscuit / Ice Palam Treat unlocked!</span>`
+      : `<span style="color:var(--bad);">⚠️ Today's wastage: <strong>${todayWaste}</strong> (Exceeded limit: ${state.config.maxWasteLimit})</span>`;
+    document.getElementById("wastageTableBody").innerHTML = state.wastage.map(w => `
+      <tr><td>${w.photo ? `<img src="${w.photo}" class="thumb" onclick="previewImg('${w.photo}')" />` : "-"}</td><td>${w.reason}</td><td>${w.qty}</td><td>${w.date}</td></tr>
+    `).join("");
+
+    // Other Expenses
+    document.getElementById("otherExpTableBody").innerHTML = state.otherExpenses.map(e => `
+      <tr><td>${e.photo ? `<img src="${e.photo}" class="thumb" onclick="previewImg('${e.photo}')" />` : "-"}</td><td>${e.title}</td><td>LKR ${e.amount.toLocaleString()}</td><td>${e.date}</td></tr>
+    `).join("");
+
+    // Finance Naya
+    const sirTotal = state.nayas.filter(n => n.type === "SIR_OWES_US" && n.status === "Unpaid").reduce((s, n) => s + n.amount, 0);
+    const supTotal = state.nayas.filter(n => n.type === "WE_OWE_SUPPLIER" && n.status === "Unpaid").reduce((s, n) => s + n.amount, 0);
+    document.getElementById("sirNayaTotal").textContent = `LKR ${sirTotal.toLocaleString()}`;
+    document.getElementById("supNayaTotal").textContent = `LKR ${supTotal.toLocaleString()}`;
+    document.getElementById("nayaTableBody").innerHTML = state.nayas.map(n => `
+      <tr>
+        <td>${n.type === "SIR_OWES_US" ? "Sir -> Us" : "Us -> Supplier"}</td>
+        <td>${n.party}</td><td>LKR ${n.amount.toLocaleString()}</td><td>${n.due}</td>
+        <td><span class="pill ${n.status === 'Paid' ? 'ok' : 'warn'}">${n.status}</span></td>
+        <td>
+          ${n.status === "Unpaid" ? `<button class="ok sm" onclick="markNayaPaid('${n.id}')">Paid</button>` : ""}
+          ${n.type === "SIR_OWES_US" && n.status === "Unpaid" ? `<button class="sec sm" onclick="notifyCustomerApp('${n.party}', ${n.amount}, '${n.due}')">Notify</button>` : ""}
+        </td>
+      </tr>`).join("");
+
+    renderMarketingTeam();
+    renderBooks();
+    renderMarketingStats();
+    renderApprovals();
     renderPaperChart();
   }
 
   populateAvailableDates();
-  applyDeptUrlOnLoad();
   renderAll();
 </script>
 </body>
